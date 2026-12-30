@@ -1,0 +1,1257 @@
+/* =====================================
+   FAMILY HQ
+   THE ENCHANTED BABY NAME GARDEN
+===================================== */
+
+
+/* =====================================
+   GLOBAL STYLES
+===================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+
+  font-family: Georgia, serif;
+
+  color: #594637;
+
+  background:
+    linear-gradient(
+      rgba(255, 250, 241, 0.88),
+      rgba(255, 244, 235, 0.91)
+    ),
+    url("../Images/storybook-village.png");
+
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #80536a;
+  outline-offset: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+
+/* =====================================
+   MAIN PAGE
+===================================== */
+
+.garden-page {
+  width: min(1100px, 100%);
+
+  margin: 0 auto;
+
+  padding: 35px 20px 70px;
+}
+
+
+/* =====================================
+   WELCOME HEADER
+===================================== */
+
+.garden-hero {
+  text-align: center;
+
+  padding: 45px 35px;
+
+  margin-bottom: 35px;
+
+  background: rgba(255, 252, 244, 0.97);
+
+  border: 3px solid #dfc8a6;
+  border-radius: 30px;
+
+  box-shadow:
+    0 12px 30px rgba(95, 65, 45, 0.12);
+}
+
+.hero-decoration {
+  font-size: 30px;
+
+  letter-spacing: 12px;
+
+  margin-bottom: 20px;
+}
+
+.garden-eyebrow {
+  font-family: Arial, sans-serif;
+
+  font-size: 11px;
+  font-weight: bold;
+
+  letter-spacing: 3px;
+
+  color: #a17c5c;
+}
+
+.garden-hero h1 {
+  font-size: clamp(2.3rem, 5vw, 3.8rem);
+
+  color: #87546e;
+
+  line-height: 1.15;
+
+  margin: 15px 0 20px;
+}
+
+.garden-subtitle {
+  max-width: 650px;
+
+  margin: 0 auto;
+
+  font-size: 1.1rem;
+
+  line-height: 1.8;
+}
+
+
+/* =====================================
+   VOTING INSTRUCTIONS
+===================================== */
+
+.voting-instructions {
+  display: flex;
+
+  justify-content: center;
+
+  flex-wrap: wrap;
+
+  gap: 15px;
+
+  margin-top: 30px;
+}
+
+.voting-instructions span {
+  display: inline-block;
+
+  padding: 12px 20px;
+
+  background: #fff8ee;
+
+  border: 2px solid #e5d5bc;
+  border-radius: 30px;
+
+  font-size: 0.95rem;
+  font-weight: bold;
+}
+
+.secret-message {
+  margin-top: 25px;
+
+  color: #a16c83;
+
+  font-size: 0.95rem;
+  font-weight: bold;
+}
+
+
+/* =====================================
+   GARDEN SECTIONS
+===================================== */
+
+.name-garden {
+  position: relative;
+
+  padding: 35px;
+
+  margin-bottom: 35px;
+
+  border-radius: 30px;
+
+  box-shadow:
+    0 12px 30px rgba(90, 65, 55, 0.1);
+}
+
+
+/* BOYS' GARDEN */
+
+.boys-garden {
+  background:
+    linear-gradient(
+      145deg,
+      #eaf6ff,
+      #dceefa
+    );
+
+  border: 3px solid #a9cfe9;
+}
+
+
+/* GIRLS' GARDEN */
+
+.girls-garden {
+  background:
+    linear-gradient(
+      145deg,
+      #fff0f5,
+      #fce0e9
+    );
+
+  border: 3px solid #e8b3c8;
+}
+
+
+/* =====================================
+   GARDEN HEADERS
+===================================== */
+
+.garden-header-layout {
+  display: grid;
+
+  grid-template-columns: 180px minmax(0, 1fr);
+
+  align-items: center;
+
+  gap: 25px;
+
+  margin-bottom: 30px;
+}
+
+.garden-header-layout.girls-layout {
+  grid-template-columns: minmax(0, 1fr) 180px;
+}
+
+.garden-heading {
+  text-align: center;
+}
+
+.heading-flower {
+  font-size: 38px;
+
+  margin-bottom: 10px;
+}
+
+.garden-label {
+  font-family: Arial, sans-serif;
+
+  font-size: 11px;
+
+  font-weight: bold;
+
+  letter-spacing: 2px;
+
+  color: #9a7b66;
+}
+
+.garden-heading h2 {
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+
+  line-height: 1.2;
+
+  margin: 12px 0 15px;
+}
+
+.boys-garden h2 {
+  color: #628cae;
+}
+
+.girls-garden h2 {
+  color: #b77491;
+}
+
+.garden-heading > p:last-child {
+  font-size: 1rem;
+
+  line-height: 1.6;
+
+  color: #6f5a50;
+}
+
+
+/* =====================================
+   BARNABY ILLUSTRATIONS
+===================================== */
+
+.barnaby-illustration {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+
+  min-width: 0;
+}
+
+.gardening-barnaby {
+  display: block;
+
+  width: 170px;
+
+  max-width: 100%;
+
+  height: 180px;
+
+  object-fit: contain;
+
+  filter:
+    drop-shadow(
+      0 6px 8px rgba(80, 55, 35, 0.12)
+    );
+
+  animation:
+    barnabyGardenFloat 4s ease-in-out infinite;
+}
+
+.barnaby-illustration p {
+  max-width: 180px;
+
+  font-size: 0.78rem;
+
+  font-style: italic;
+
+  line-height: 1.4;
+
+  color: #816c5b;
+}
+
+@keyframes barnabyGardenFloat {
+
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+
+}
+
+
+/* =====================================
+   NAME GRID
+===================================== */
+
+.name-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.name-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 15px;
+}
+
+
+/* =====================================
+   NAME CARDS
+===================================== */
+
+.name-card {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+  min-height: 90px;
+
+  padding: 18px;
+
+  background: #fffdf8;
+
+  border: 2px solid #e9dfd0;
+  border-radius: 18px;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 4px 10px rgba(80, 60, 40, 0.06);
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.name-card:hover {
+  transform: translateY(-3px);
+
+  border-color: #d8b980;
+
+  box-shadow:
+    0 8px 18px rgba(80, 60, 40, 0.1);
+}
+
+
+/* ACCESSIBLE RADIO BUTTON */
+
+.name-card input {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  opacity: 0;
+
+  margin: 0;
+}
+
+.name-card:focus-within {
+  outline: 3px solid #80536a;
+  outline-offset: 3px;
+}
+
+
+/* FLOWER */
+
+.name-flower {
+  flex-shrink: 0;
+
+  font-size: 30px;
+
+  line-height: 1;
+
+  filter: grayscale(0.35);
+
+  transition:
+    transform 0.3s ease,
+    filter 0.3s ease;
+}
+
+
+/* NAME */
+
+.name-text {
+  flex: 1;
+
+  min-width: 0;
+
+  font-size: 1.1rem;
+
+  font-weight: bold;
+
+  overflow-wrap: anywhere;
+
+  color: #594637;
+}
+
+
+/* CHECKMARK */
+
+.name-check {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 25px;
+  height: 25px;
+
+  border: 2px solid #d6c9b7;
+
+  border-radius: 50%;
+
+  color: transparent;
+
+  font-size: 14px;
+
+  transition: all 0.2s ease;
+}
+
+
+/* =====================================
+   SELECTED NAME
+===================================== */
+
+.name-card.selected {
+  background: #fff9e9;
+
+  border-color: #d6a74f;
+
+  box-shadow:
+    0 0 0 2px rgba(230, 186, 92, 0.18),
+    0 8px 18px rgba(100, 70, 40, 0.1);
+}
+
+.name-card.selected .name-flower {
+  filter: grayscale(0);
+
+  transform: scale(1.15);
+
+  animation: flowerBloom 0.35s ease;
+}
+
+.name-card.selected .name-check {
+  background: #b78b4d;
+
+  border-color: #b78b4d;
+
+  color: white;
+}
+
+@keyframes flowerBloom {
+
+  0% {
+    transform: scale(0.7);
+  }
+
+  70% {
+    transform: scale(1.3);
+  }
+
+  100% {
+    transform: scale(1.15);
+  }
+
+}
+
+
+/* =====================================
+   SELECTED NAME MESSAGE
+===================================== */
+
+.garden-selection {
+  text-align: center;
+
+  margin: 25px 0 0;
+
+  padding: 13px 20px;
+
+  background: rgba(255, 255, 255, 0.55);
+
+  border-radius: 15px;
+
+  font-size: 0.95rem;
+
+  font-weight: bold;
+
+  color: #7a6658;
+}
+
+
+/* =====================================
+   VOTING SUMMARY
+===================================== */
+
+.voting-summary {
+  text-align: center;
+
+  padding: 40px 30px;
+
+  background: rgba(255, 252, 242, 0.97);
+
+  border: 3px solid #d8c5a1;
+
+  border-radius: 30px;
+
+  box-shadow:
+    0 12px 30px rgba(90, 65, 45, 0.1);
+}
+
+.summary-decoration {
+  font-size: 25px;
+
+  letter-spacing: 8px;
+}
+
+.voting-summary h2 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+
+  color: #87546e;
+
+  margin: 15px 0;
+}
+
+.summary-intro {
+  font-size: 1rem;
+
+  line-height: 1.7;
+
+  color: #746052;
+}
+
+
+/* =====================================
+   SUMMARY CARDS
+===================================== */
+
+.summary-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 20px;
+
+  max-width: 700px;
+
+  margin: 30px auto;
+}
+
+.summary-card {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 25px 15px;
+
+  border-radius: 20px;
+
+  border: 2px solid #e5d8c5;
+}
+
+.boy-summary {
+  background: #eaf5ff;
+}
+
+.girl-summary {
+  background: #fff0f5;
+}
+
+.summary-icon {
+  font-size: 35px;
+}
+
+.summary-label {
+  font-size: 0.9rem;
+
+  color: #806c5d;
+}
+
+.summary-card strong {
+  font-size: 1.5rem;
+
+  color: #80536a;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   SUBMIT BUTTON
+===================================== */
+
+.plant-votes-button {
+  display: inline-block;
+
+  padding: 17px 40px;
+
+  background: #a96f8a;
+
+  color: white;
+
+  border: none;
+  border-radius: 30px;
+
+  font-family: Georgia, serif;
+
+  font-size: 1.15rem;
+
+  font-weight: bold;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 6px 0 #80536a;
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.plant-votes-button:hover:not(:disabled) {
+  background: #925a76;
+
+  transform: translateY(-3px);
+}
+
+.plant-votes-button:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* =====================================
+   VOTING STATUS
+===================================== */
+
+.vote-status {
+  min-height: 25px;
+
+  margin-top: 25px;
+
+  font-weight: bold;
+
+  line-height: 1.6;
+
+  color: #80536a;
+}
+
+.voting-note {
+  margin-top: 25px;
+
+  font-size: 0.9rem;
+
+  font-style: italic;
+
+  line-height: 1.7;
+
+  color: #806c5d;
+}
+
+
+/* =====================================
+   HOME LINK
+===================================== */
+
+.home-link {
+  display: block;
+
+  width: fit-content;
+
+  margin: 40px auto 0;
+
+  padding: 15px 30px;
+
+  background: #fff4dc;
+
+  border: 3px solid #d5b98f;
+
+  border-radius: 30px;
+
+  text-decoration: none;
+
+  font-weight: bold;
+
+  color: #654c3d;
+
+  transition: background 0.2s ease;
+}
+
+.home-link:hover {
+  background: #ffe8bd;
+}
+
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.garden-footer {
+  text-align: center;
+
+  margin-top: 40px;
+
+  font-size: 0.95rem;
+
+  font-style: italic;
+
+  color: #8a7364;
+}
+
+
+/* =====================================
+   ACCESSIBILITY
+===================================== */
+
+.visually-hidden {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+
+  clip: rect(0, 0, 0, 0);
+
+  white-space: nowrap;
+
+  border: 0;
+}
+
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 850px) {
+
+  .garden-header-layout,
+  .garden-header-layout.girls-layout {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+
+  .garden-header-layout.girls-layout {
+    grid-template-columns: minmax(0, 1fr) 140px;
+  }
+
+  .gardening-barnaby {
+    width: 135px;
+    height: 150px;
+  }
+
+  .name-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 600px) {
+
+  .garden-page {
+    padding: 15px 10px 50px;
+  }
+
+  .garden-hero {
+    padding: 30px 18px;
+  }
+
+  .garden-hero h1 {
+    font-size: 2.2rem;
+  }
+
+  .hero-decoration {
+    font-size: 22px;
+  }
+
+  .garden-subtitle {
+    font-size: 1rem;
+  }
+
+  .voting-instructions {
+    flex-direction: column;
+
+    align-items: center;
+  }
+
+  .name-garden {
+    padding: 25px 15px;
+  }
+
+  .garden-header-layout,
+  .garden-header-layout.girls-layout {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+  }
+
+  .garden-heading {
+    order: 1;
+  }
+
+  .barnaby-illustration {
+    order: 2;
+  }
+
+  .gardening-barnaby {
+    width: 125px;
+    height: 135px;
+  }
+
+  .barnaby-illustration p {
+    margin: 5px 0 15px;
+  }
+
+  .name-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+  }
+
+  .name-card {
+    min-height: 100px;
+
+    padding: 12px;
+
+    gap: 8px;
+  }
+
+  .name-flower {
+    font-size: 24px;
+  }
+
+  .name-text {
+    font-size: 0.95rem;
+  }
+
+  .name-check {
+    width: 20px;
+    height: 20px;
+
+    font-size: 12px;
+  }
+
+  .voting-summary {
+    padding: 30px 15px;
+  }
+
+  .summary-grid {
+    gap: 10px;
+  }
+
+  .summary-card {
+    padding: 20px 10px;
+  }
+
+  .summary-card strong {
+    font-size: 1.1rem;
+  }
+
+  .plant-votes-button {
+    width: 100%;
+
+    max-width: 350px;
+  }
+
+}
+
+
+/* =====================================
+   VERY SMALL SCREENS
+===================================== */
+
+@media (max-width: 380px) {
+
+  .name-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .name-card {
+    min-height: 75px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+
+    transition-duration: 0.01ms !important;
+
+    scroll-behavior: auto !important;
+  }
+
+}
+/* =====================================
+   INTERACTIVE GARDEN NAVIGATION
+===================================== */
+
+.voting-instructions .garden-jump {
+  display: inline-block;
+
+  padding: 14px 22px;
+
+  font-family: Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: bold;
+
+  text-decoration: none;
+
+  border: 2px solid #e5d5bc;
+  border-radius: 30px;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+/* BOYS' BUTTON */
+
+.boy-jump {
+  background: #e5f3ff;
+  color: #477ca5;
+}
+
+/* GIRLS' BUTTON */
+
+.girl-jump {
+  background: #ffe6ef;
+  color: #a65d7b;
+}
+
+/* HOVER */
+
+.voting-instructions .garden-jump:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 6px 15px rgba(80, 60, 40, 0.12);
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+.voting-instructions .garden-jump:focus-visible {
+  outline: 3px solid #80536a;
+  outline-offset: 4px;
+}
+
+/* SCROLL POSITION */
+
+#boysGardenTitle,
+#girlsGardenTitle {
+  scroll-margin-top: 35px;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+  .voting-instructions .garden-jump {
+    width: 100%;
+    max-width: 300px;
+    text-align: center;
+  }
+
+}
+/* =====================================
+   MAGICAL VOTING TREE
+===================================== */
+
+.voting-tree-panel {
+  position: fixed;
+
+  right: 18px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  width: 185px;
+
+  padding: 20px 12px;
+
+  background: rgba(255, 251, 239, 0.97);
+
+  border: 3px solid #d9bd91;
+  border-radius: 25px;
+
+  text-align: center;
+
+  box-shadow:
+    0 10px 30px rgba(90, 65, 40, 0.15);
+
+  z-index: 20;
+}
+
+.tree-heading {
+  font-family: Georgia, serif;
+
+  font-size: 1rem;
+  font-weight: bold;
+
+  color: #80536a;
+
+  margin-bottom: 15px;
+}
+
+.tree-illustration {
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  min-height: 150px;
+}
+
+.tree-stage {
+  display: inline-block;
+
+  font-size: 90px;
+
+  line-height: 1.2;
+
+  transform-origin: bottom center;
+}
+
+.tree-stage.growing {
+  animation: treeGrow 0.65s ease;
+}
+
+@keyframes treeGrow {
+
+  0% {
+    transform: scale(0.5);
+    opacity: 0.3;
+  }
+
+  70% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+  }
+
+}
+
+.tree-stage.blooming {
+  animation: treeBloom 1s ease;
+}
+
+@keyframes treeBloom {
+
+  0% {
+    transform: scale(0.8);
+    filter: brightness(1);
+  }
+
+  50% {
+    transform: scale(1.2);
+
+    filter:
+      drop-shadow(0 0 18px #ffd27a);
+  }
+
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+
+}
+
+.tree-ground {
+  font-size: 18px;
+  margin-top: -5px;
+}
+
+.tree-message {
+  min-height: 65px;
+
+  font-size: 0.85rem;
+
+  line-height: 1.5;
+
+  color: #796352;
+}
+
+.tree-progress {
+  padding: 9px;
+
+  background: #edf3e4;
+
+  border-radius: 15px;
+
+  font-size: 0.8rem;
+  font-weight: bold;
+
+  color: #66825c;
+}
+
+/* =====================================
+   RESPONSIVE TREE POSITION
+===================================== */
+
+@media (max-width: 1450px) {
+
+  .voting-tree-panel {
+    position: sticky;
+
+    top: 10px;
+    right: auto;
+
+    transform: none;
+
+    width: min(100%, 650px);
+
+    margin: 0 auto 25px;
+
+    padding: 12px 20px;
+  }
+
+  .tree-illustration {
+    min-height: 85px;
+  }
+
+  .tree-stage {
+    font-size: 65px;
+  }
+
+  .tree-message {
+    min-height: 0;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .voting-tree-panel {
+    position: relative;
+    top: auto;
+
+    width: 100%;
+
+    padding: 15px;
+  }
+
+  .tree-stage {
+    font-size: 70px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .tree-stage.growing,
+  .tree-stage.blooming {
+    animation: none !important;
+  }
+
+}

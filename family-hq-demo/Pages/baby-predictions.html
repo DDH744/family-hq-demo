@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Baby Prediction Pool | Family HQ</title>
+
+  <link rel="stylesheet" href="baby-predictions.css">
+
+  <script
+    type="module"
+    src="baby-predictions.js"
+  ></script>
+</head>
+
+<body>
+
+  <main class="prediction-page">
+
+    <!-- =====================================
+         MAGICAL WELCOME SECTION
+    ====================================== -->
+
+    <header class="hero">
+
+      <div class="crystal-ball">
+        🔮
+      </div>
+
+      <h1>
+        The Fortune Teller's Cottage
+      </h1>
+
+      <p>
+        A little magic, a little guessing,
+        and a whole lot of love!
+      </p>
+
+      <h2>
+        When Will Our Little One Arrive?
+      </h2>
+
+    </header>
+
+
+    <!-- =====================================
+         BIRTHDAY COUNTDOWN
+    ====================================== -->
+
+    <section class="countdown-card">
+
+      <h2>
+        ✨ The Birthday Reveal ✨
+      </h2>
+
+      <p>
+        Predictions will be revealed on
+        April 16, 2027!
+      </p>
+
+      <div id="countdown">
+        Loading countdown...
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         BABY PREDICTION FORM
+    ====================================== -->
+
+    <section class="prediction-form">
+
+      <h2>
+        📜 Make Your Predictions
+      </h2>
+
+      <p>
+        Consult your crystal ball and tell us
+        what you think!
+      </p>
+
+      <form id="babyPredictionForm">
+
+        <!-- NAME -->
+
+        <label for="guestName">
+          Your Name
+        </label>
+
+        <input
+          type="text"
+          id="guestName"
+          maxlength="60"
+          required
+          placeholder="Enter your name"
+        >
+
+
+        <!-- BIRTH DATE -->
+
+        <label for="birthDate">
+          Predicted Birth Date
+        </label>
+
+        <input
+          type="date"
+          id="birthDate"
+          required
+        >
+
+
+        <!-- BIRTH TIME -->
+
+        <label for="birthTime">
+          Predicted Birth Time
+        </label>
+
+        <input
+          type="time"
+          id="birthTime"
+          required
+        >
+
+
+        <!-- WEIGHT -->
+
+        <label for="weightPounds">
+          Predicted Weight
+        </label>
+
+        <div class="two-columns">
+
+          <input
+            type="number"
+            id="weightPounds"
+            placeholder="Pounds"
+            min="0"
+            max="20"
+            step="1"
+            required
+          >
+
+          <input
+            type="number"
+            id="weightOunces"
+            placeholder="Ounces"
+            min="0"
+            max="15"
+            step="1"
+            required
+          >
+
+        </div>
+
+
+        <!-- LENGTH -->
+
+        <label for="babyLength">
+          Predicted Length (inches)
+        </label>
+
+        <input
+          type="number"
+          id="babyLength"
+          placeholder="e.g. 20"
+          min="10"
+          max="30"
+          step="0.1"
+          required
+        >
+
+
+        <!-- EYE COLOUR -->
+
+        <label for="eyeColor">
+          Predicted Eye Colour
+        </label>
+
+        <select id="eyeColor">
+
+          <option>Blue</option>
+          <option>Brown</option>
+          <option>Green</option>
+          <option>Hazel</option>
+          <option>Grey</option>
+
+        </select>
+
+
+        <!-- HAIR COLOUR -->
+
+        <label for="hairColor">
+          Predicted Hair Colour
+        </label>
+
+        <select id="hairColor">
+
+          <option>Brown</option>
+          <option>Blonde</option>
+          <option>Black</option>
+          <option>Red</option>
+          <option>Other</option>
+
+        </select>
+
+
+        <!-- HAIR AMOUNT -->
+
+        <label for="hairAmount">
+          How Much Hair?
+        </label>
+
+        <select id="hairAmount">
+
+          <option>Bald</option>
+          <option>A Little</option>
+          <option>Lots of Hair</option>
+
+        </select>
+
+
+        <!-- SUBMIT BUTTON -->
+
+        <button type="submit">
+          🔮 Save My Predictions
+        </button>
+
+      </form>
+
+
+      <!-- FIREBASE STATUS -->
+
+      <p
+        id="predictionStatus"
+        aria-live="polite"
+      ></p>
+
+    </section>
+
+
+    <!-- =====================================
+         BIRTHDAY SURPRISE
+    ====================================== -->
+
+    <section class="reveal-section">
+
+      <h2>
+        🎂 Our Birthday Surprise
+      </h2>
+
+      <p id="revealMessage">
+        The crystal ball is keeping everyone's
+        predictions a secret until April 16!
+      </p>
+
+
+      <!-- MAGICAL PRESENT -->
+
+      <button
+        class="birthday-gift"
+        id="birthdayGift"
+        type="button"
+        aria-label="Open birthday surprise"
+      >
+        🎁
+      </button>
+
+
+      <!-- GOLDEN SPARKLES -->
+
+      <div
+        id="sparkleContainer"
+        class="sparkle-container"
+      ></div>
+
+
+      <!-- PREVIEW BUTTON -->
+
+      <button
+        id="previewSurprise"
+        type="button"
+      >
+        ✨ Preview Birthday Surprise
+      </button>
+
+
+      <!-- GIFT CAPTION -->
+
+      <p class="gift-caption">
+        A special surprise waiting for April 16 ❤️
+      </p>
+
+
+      <!-- REAL BIRTHDAY REVEAL BUTTON -->
+
+      <button
+        id="revealButton"
+        type="button"
+        hidden
+      >
+        ❤️ Open Our Birthday Surprise!
+      </button>
+
+
+      <!-- =====================================
+           PREDICTION GALLERY
+      ====================================== -->
+
+      <div
+        id="revealGallery"
+        hidden
+      >
+
+        <h2>
+          💌 Predictions From Our Loved Ones
+        </h2>
+
+        <p id="predictionCounter"></p>
+
+        <div id="predictionResults"></div>
+
+
+        <!-- GALLERY NAVIGATION -->
+
+        <div class="reveal-controls">
+
+          <button
+            id="previousPrediction"
+            type="button"
+          >
+            ← Previous
+          </button>
+
+          <button
+            id="nextPrediction"
+            type="button"
+          >
+            Next →
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         RETURN TO FAMILY HQ
+    ====================================== -->
+
+    <a
+      class="home-link"
+      href="../index.html"
+    >
+      🏡 Return to Family HQ
+    </a>
+
+  </main>
+
+</body>
+</html>

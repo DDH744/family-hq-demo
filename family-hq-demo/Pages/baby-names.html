@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>The Baby Name Garden | Family HQ</title>
+
+  <link rel="stylesheet" href="baby-names.css">
+
+  <script
+    type="module"
+    src="baby-names.js"
+  ></script>
+
+</head>
+
+<body>
+
+  <main class="garden-page">
+
+
+    <!-- =====================================
+         WELCOME TO THE GARDEN
+    ====================================== -->
+
+    <header class="garden-hero">
+
+      <div class="hero-decoration" aria-hidden="true">
+        🌿 🌸 🌿
+      </div>
+
+      <p class="garden-eyebrow">
+        A LITTLE GARDEN OF POSSIBILITIES
+      </p>
+
+      <h1>
+        The Baby Name Garden
+      </h1>
+
+      <p class="garden-subtitle">
+        Every name is a little seed of possibility.
+        Help us discover which names might bloom
+        into something beautiful for our little one!
+      </p>
+<!-- INTERACTIVE GARDEN NAVIGATION -->
+
+<nav class="voting-instructions" aria-label="Choose a garden">
+
+  <a href="#boysGardenTitle" class="garden-jump boy-jump">
+    💙 Choose One Boy's Name ↓
+  </a>
+
+  <a href="#girlsGardenTitle" class="garden-jump girl-jump">
+    🩷 Choose One Girl's Name ↓
+  </a>
+
+</nav>
+
+      <p class="secret-message">
+        ✨ Your votes are our little secret!
+      </p>
+
+    </header>
+
+<!-- =====================================
+     MAGICAL VOTING TREE
+===================================== -->
+
+<aside
+  class="voting-tree-panel"
+  id="votingTreePanel"
+  aria-label="Your voting progress"
+>
+
+  <div class="tree-heading">
+    🌿 Your Growing Garden
+  </div>
+
+  <div class="tree-illustration" aria-hidden="true">
+
+    <span id="votingTree" class="tree-stage">
+      🌰
+    </span>
+
+  </div>
+
+  <div class="tree-ground" aria-hidden="true">
+    🌿 🌼 🌿
+  </div>
+
+  <p
+    id="treeMessage"
+    class="tree-message"
+    role="status"
+    aria-live="polite"
+  >
+    Every beautiful tree begins with a little seed!
+  </p>
+
+  <div class="tree-progress">
+    <span id="treeProgressText">
+      0 of 2 names selected
+    </span>
+  </div>
+
+</aside>
+    <!-- =====================================
+         BABY NAME VOTING FORM
+    ====================================== -->
+
+    <form id="nameVotingForm">
+
+
+      <!-- =====================================
+           BOYS' BLUEBELL GARDEN
+      ====================================== -->
+
+      <section
+        class="name-garden boys-garden"
+        aria-labelledby="boysGardenTitle"
+      >
+
+        <div class="garden-header-layout">
+
+
+          <!-- BARNABY WATERING FLOWERS -->
+
+          <div class="barnaby-illustration">
+
+            <img
+              src="../Images/barnaby-watering.png"
+              alt="Barnaby watering bluebells"
+              class="gardening-barnaby"
+            >
+
+            <p>
+              Barnaby is tending the bluebells!
+            </p>
+
+          </div>
+
+
+          <!-- BOYS' GARDEN HEADING -->
+
+          <div class="garden-heading">
+
+            <div class="heading-flower" aria-hidden="true">
+              🪻
+            </div>
+
+            <p class="garden-label">
+              THE BOYS' GARDEN
+            </p>
+
+            <h2 id="boysGardenTitle">
+              The Enchanted Bluebell Garden
+            </h2>
+
+            <p>
+              Which name makes your heart bloom?
+              Choose your favourite!
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- BOYS' NAME CARDS -->
+
+        <fieldset class="name-fieldset">
+
+          <legend class="visually-hidden">
+            Choose one boy's name
+          </legend>
+
+          <div
+            id="boysNames"
+            class="name-grid"
+          ></div>
+
+        </fieldset>
+
+
+        <!-- SELECTION STATUS -->
+
+        <p
+          class="garden-selection"
+          id="boySelection"
+          aria-live="polite"
+        >
+          🌱 No boy's name selected yet.
+        </p>
+
+      </section>
+
+
+
+      <!-- =====================================
+           GIRLS' ROSE GARDEN
+      ====================================== -->
+
+      <section
+        class="name-garden girls-garden"
+        aria-labelledby="girlsGardenTitle"
+      >
+
+        <div class="garden-header-layout girls-layout">
+
+
+          <!-- GIRLS' GARDEN HEADING -->
+
+          <div class="garden-heading">
+
+            <div class="heading-flower" aria-hidden="true">
+              🌹
+            </div>
+
+            <p class="garden-label">
+              THE GIRLS' GARDEN
+            </p>
+
+            <h2 id="girlsGardenTitle">
+              The Rose Petal Garden
+            </h2>
+
+            <p>
+              A garden full of beautiful possibilities.
+              Pick the name you love most!
+            </p>
+
+          </div>
+
+
+          <!-- BARNABY PLANTING ROSES -->
+
+          <div class="barnaby-illustration">
+
+            <img
+              src="../Images/barnaby-planting.png"
+              alt="Barnaby planting a pink rose"
+              class="gardening-barnaby"
+            >
+
+            <p>
+              Barnaby is planting a little love!
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- GIRLS' NAME CARDS -->
+
+        <fieldset class="name-fieldset">
+
+          <legend class="visually-hidden">
+            Choose one girl's name
+          </legend>
+
+          <div
+            id="girlsNames"
+            class="name-grid"
+          ></div>
+
+        </fieldset>
+
+
+        <!-- SELECTION STATUS -->
+
+        <p
+          class="garden-selection"
+          id="girlSelection"
+          aria-live="polite"
+        >
+          🌱 No girl's name selected yet.
+        </p>
+
+      </section>
+
+
+
+      <!-- =====================================
+           YOUR GARDEN PICKS
+      ====================================== -->
+
+      <section class="voting-summary">
+
+        <div class="summary-decoration" aria-hidden="true">
+          🌿 ✨ 🌿
+        </div>
+
+        <h2>
+          Your Garden Picks
+        </h2>
+
+        <p class="summary-intro">
+          Two little seeds of possibility,
+          chosen with love.
+        </p>
+
+
+        <div class="summary-grid">
+
+
+          <!-- BOY'S PICK -->
+
+          <div class="summary-card boy-summary">
+
+            <span class="summary-icon" aria-hidden="true">
+              🪻
+            </span>
+
+            <span class="summary-label">
+              Your Boy's Name
+            </span>
+
+            <strong id="selectedBoy">
+              Not selected
+            </strong>
+
+          </div>
+
+
+          <!-- GIRL'S PICK -->
+
+          <div class="summary-card girl-summary">
+
+            <span class="summary-icon" aria-hidden="true">
+              🌹
+            </span>
+
+            <span class="summary-label">
+              Your Girl's Name
+            </span>
+
+            <strong id="selectedGirl">
+              Not selected
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <!-- SUBMIT BUTTON -->
+
+        <button
+          id="submitVotes"
+          class="plant-votes-button"
+          type="submit"
+          disabled
+        >
+          🌸 Plant My Votes!
+        </button>
+
+
+        <!-- FIREBASE STATUS -->
+
+        <p
+          id="voteStatus"
+          class="vote-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+
+        <p class="voting-note">
+          ❤️ You can return later to change your favourites.
+          Your choices will remain private.
+        </p>
+
+      </section>
+
+    </form>
+
+
+
+    <!-- =====================================
+         RETURN TO FAMILY HQ
+    ====================================== -->
+
+    <a
+      href="../index.html"
+      class="home-link"
+    >
+      🏡 Return to Family HQ
+    </a>
+
+
+    <!-- FOOTER -->
+
+    <footer class="garden-footer">
+
+      <p>
+        🌸 Every beautiful story begins with a name. 🌸
+      </p>
+
+    </footer>
+
+  </main>
+
+</body>
+</html>

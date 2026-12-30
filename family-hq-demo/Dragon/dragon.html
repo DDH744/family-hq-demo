@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sir Barnaby: Dragon Slayer</title>
+  <link rel="stylesheet" href="dragon.css">
+  <script src="dragon.js" defer></script>
+</head>
+<body>
+  <main class="game">
+    <h1>🧸 Sir Barnaby: Dragon Slayer 🐉</h1>
+
+    <div class="hud">
+      <div>
+        <label for="dragonHealth">Dragon HP</label>
+        <progress id="dragonHealth" max="100" value="100"></progress>
+      </div>
+      <div>
+        <label for="bearHealth">Barnaby HP</label>
+        <progress id="bearHealth" max="100" value="100"></progress>
+      </div>
+      <strong id="score">Gold: 0</strong>
+      <strong id="levelDisplay">Level 1</strong>
+    </div>
+
+    <canvas id="gameCanvas" width="800" height="500"></canvas>
+
+    <p id="powerStatus">Power-ups: None</p>
+    <p id="message">Defeat the dragon and collect treasure!</p>
+
+    <div class="controls">
+      <button id="left" type="button">◀ Left</button>
+      <button id="shoot" type="button">🏹 Shoot</button>
+      <button id="right" type="button">Right ▶</button>
+    </div>
+
+    <button id="restart" type="button">Restart Game</button>
+    <button id="nextLevel" type="button" hidden>
+      ⚔️ Fight the Shadow Dragon!
+    </button>
+    <p>Move: A/D or ←/→ | Shoot: Space</p>
+    <a href="../index.html">Return to Family HQ</a>
+  </main>
+</body>
+</html>

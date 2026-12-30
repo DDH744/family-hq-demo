@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Precious Memories | Family HQ</title>
+  <link rel="stylesheet" href="memories.css">
+  <script src="memories.js" defer></script>
+</head>
+
+<body>
+  <main class="album-app">
+    <h1>Our Precious Memories ❤️</h1>
+    <p class="intro">Every memory tells part of our story.</p>
+
+    <div class="scene">
+      <div class="book">
+
+        <!-- CLOSED ALBUM -->
+        <div class="cover" id="cover">
+          <div class="ornament">✦ ♥ ✦</div>
+          <h2>Our Precious<br>Memories</h2>
+          <p>A little book of our biggest moments</p>
+          <div class="cover-heart">♡</div>
+        </div>
+
+        <!-- OPEN ALBUM -->
+        <div class="spread" id="spread" hidden>
+
+          <section class="page left-page">
+            <p class="page-label">FAMILY HQ · OUR STORY</p>
+            <h2 id="leftTitle">The beginning of everything</h2>
+
+            <figure class="photo">
+              <img id="leftImage"
+                   src="../Images/UltraSound1.jpg"
+                   alt="Our first ultrasound">
+              <figcaption id="leftCaption">
+                Our first little glimpse of you.
+              </figcaption>
+            </figure>
+          </section>
+
+          <section class="page right-page">
+            <p class="page-label">A MEMORY TO TREASURE</p>
+            <h2 id="rightTitle">Another special moment</h2>
+
+            <figure class="photo">
+              <img id="rightImage"
+                   src="../Images/UltraSound2.jpg"
+                   alt="Our second ultrasound">
+              <figcaption id="rightCaption">
+                Another beautiful moment to remember.
+              </figcaption>
+            </figure>
+
+            <span class="page-number" id="pageNumber">1–2</span>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ALBUM CONTROLS -->
+    <div class="controls">
+      <button id="openAlbum" type="button">
+        ❤️ Open Our Album
+      </button>
+
+      <button id="previousPage" type="button" hidden>
+        ← Previous Page
+      </button>
+
+      <button id="nextPage" type="button" hidden>
+        Next Page →
+      </button>
+
+      <button id="closeAlbum" type="button" hidden>
+        Close Album
+      </button>
+    </div>
+
+    <p id="albumMessage" aria-live="polite">
+      A collection of moments we'll always treasure.
+    </p>
+
+    <a class="home-link" href="../index.html">
+      🏡 Return to Family HQ
+    </a>
+  </main>
+</body>
+</html>

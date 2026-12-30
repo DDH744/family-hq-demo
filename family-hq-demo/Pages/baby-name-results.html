@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>The Gardener's Secret Journal | Family HQ</title>
+
+  <link rel="stylesheet" href="baby-name-results.css">
+
+  <script
+    type="module"
+    src="baby-name-results.js"
+  ></script>
+</head>
+
+<body>
+
+  <main class="journal-page">
+
+    <!-- HEADER -->
+
+    <header class="journal-hero">
+
+      <div class="journal-icon">📖🌸</div>
+
+      <h1>The Gardener's Secret Journal</h1>
+
+      <p>
+        A special little place where we can
+        discover which names are blooming
+        in the hearts of our loved ones.
+      </p>
+
+      <p class="private-label">
+        🔐 For Mom & Dad Only
+      </p>
+
+    </header>
+
+
+    <!-- LOGIN -->
+
+    <section id="loginSection" class="login-card">
+
+      <div class="lock-icon">🗝️</div>
+
+      <h2>Unlock the Secret Garden</h2>
+
+      <p>
+        Enter your parent account details
+        to discover the garden's secrets.
+      </p>
+
+      <form id="parentLoginForm">
+
+        <label for="parentEmail">
+          Email Address
+        </label>
+
+        <input
+          type="email"
+          id="parentEmail"
+          autocomplete="username"
+          required
+          placeholder="Your email address"
+        >
+
+        <label for="parentPassword">
+          Password
+        </label>
+
+        <input
+          type="password"
+          id="parentPassword"
+          autocomplete="current-password"
+          required
+          placeholder="Your password"
+        >
+
+        <button type="submit" id="loginButton">
+          🗝️ Unlock Journal
+        </button>
+
+      </form>
+
+      <p id="loginStatus" aria-live="polite"></p>
+
+    </section>
+
+
+    <!-- PRIVATE DASHBOARD -->
+
+    <section id="dashboardSection" hidden>
+
+      <div class="dashboard-toolbar">
+
+        <span id="signedInAs"></span>
+
+        <div class="toolbar-buttons">
+
+          <button id="refreshResults" type="button">
+            🔄 Refresh Results
+          </button>
+
+          <button id="logoutButton" type="button">
+            🔒 Lock Journal
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- SUMMARY -->
+
+      <section class="summary-card">
+
+        <h2>🌿 Our Growing Garden</h2>
+
+        <p>
+          Every vote is a little seed of love.
+          Here's how our garden is growing!
+        </p>
+
+        <div class="summary-grid">
+
+          <div class="summary-item">
+
+            <span class="summary-icon">💌</span>
+
+            <strong id="totalVotes">0</strong>
+
+            <span>Garden Visitors Who Voted</span>
+
+          </div>
+
+          <div class="summary-item">
+
+            <span class="summary-icon">💙</span>
+
+            <strong id="topBoy">—</strong>
+
+            <span>Leading Boy's Name</span>
+
+          </div>
+
+          <div class="summary-item">
+
+            <span class="summary-icon">🩷</span>
+
+            <strong id="topGirl">—</strong>
+
+            <span>Leading Girl's Name</span>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- BOYS RESULTS -->
+
+      <section class="results-garden boys-results">
+
+        <div class="results-heading">
+
+          <span>🪻</span>
+
+          <h2>The Enchanted Bluebell Garden</h2>
+
+          <p>
+            Discover which boys' names
+            are blooming the brightest.
+          </p>
+
+        </div>
+
+        <div id="boysResults" class="results-list"></div>
+
+      </section>
+
+
+      <!-- GIRLS RESULTS -->
+
+      <section class="results-garden girls-results">
+
+        <div class="results-heading">
+
+          <span>🌹</span>
+
+          <h2>The Rose Petal Garden</h2>
+
+          <p>
+            Discover which girls' names
+            are capturing everyone's hearts.
+          </p>
+
+        </div>
+
+        <div id="girlsResults" class="results-list"></div>
+
+      </section>
+
+
+      <!-- FOOTER -->
+
+      <section class="journal-footer">
+
+        <div class="footer-flower">🌷</div>
+
+        <h2>Every Name Holds a Little Magic</h2>
+
+        <p>
+          No matter which name we choose,
+          our little one is already surrounded
+          by so much love.
+        </p>
+
+      </section>
+
+    </section>
+
+
+    <p id="dashboardStatus" aria-live="polite"></p>
+
+
+    <!-- HOME -->
+
+    <a class="home-link" href="../index.html">
+      🏡 Return to Family HQ
+    </a>
+
+  </main>
+
+</body>
+</html>
