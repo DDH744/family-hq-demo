@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Family Planner | Family HQ</title>
+
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body class="planner-page">
+
+    <header>
+        <h1>📅 Family Planner</h1>
+
+        <nav>
+            <a href="../index.html">Home</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="planner-section">
+
+            <h2>Our Family Calendar ❤️</h2>
+
+            <p>
+                A little place to keep track of life's big
+                and small moments.
+            </p>
+
+            <form id="eventForm">
+
+                <label for="eventName">Event Name</label>
+
+                <input
+                    type="text"
+                    id="eventName"
+                    placeholder="e.g. Baby appointment"
+                    required
+                >
+
+                <label for="eventDate">Event Date</label>
+
+                <input
+                    type="date"
+                    id="eventDate"
+                    required
+                >
+                <!-- Event Times -->
+
+<label for="eventStartTime">Start Time (Optional)</label>
+
+<input
+    type="time"
+    id="eventStartTime"
+>
+
+<label for="eventEndTime">End Time (Optional)</label>
+
+<input
+    type="time"
+    id="eventEndTime"
+>
+
+<!-- Event Category -->
+
+<label for="eventCategory">Event Category</label>
+
+<select id="eventCategory" required>
+
+    <option value="" disabled selected>
+        Choose a category
+    </option>
+
+    <option value="baby">
+        🍼 Baby & Kids
+    </option>
+
+    <option value="birthday">
+        🎂 Birthdays & Celebrations
+    </option>
+
+    <option value="family">
+        ❤️ Family Activities
+    </option>
+
+    <option value="household">
+        🏡 Household
+    </option>
+
+    <option value="appointment">
+        🩺 Appointments
+    </option>
+
+    <option value="other">
+        📌 Other
+    </option>
+
+</select>
+<button type="submit" id="saveEventButton">
+    Add Event
+</button>
+
+<button type="button" id="cancelEditButton" hidden>
+    Cancel Editing
+</button>
+            </form>
+
+        </section>
+
+<!-- Monthly Calendar -->
+<section class="calendar-section">
+
+    <div class="calendar-header">
+
+        <button id="prevMonth" type="button" aria-label="Previous month">
+            ❮
+        </button>
+
+        <h2 id="monthYear"></h2>
+
+        <button id="nextMonth" type="button" aria-label="Next month">
+            ❯
+        </button>
+
+    </div>
+
+    <div class="calendar-weekdays">
+        <span>Sun</span>
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+    </div>
+
+    <div id="calendarDays" class="calendar-grid"></div>
+
+</section>
+        <section class="events-section">
+
+            <h2>Upcoming Events 🗓️</h2>
+
+            <ul id="eventList"></ul>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p class="family-quote">
+            ❤️ A kinder, brighter tomorrow together.
+        </p>
+    </footer>
+
+    <script src="planner.js"></script>
+
+</body>
+</html>
+

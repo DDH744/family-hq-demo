@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Family HQ</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- =====================================
+       STORYBOOK VILLAGE HEADER
+  ====================================== -->
+
+  <header class="storybook-header">
+
+    <div class="village-sign">
+
+      <span class="sign-flower sign-flower-left">
+        🌼
+      </span>
+
+      <div class="sign-content">
+        <h1>🏡 Family HQ</h1>
+        <p>Our Little World of Wonder</p>
+      </div>
+
+      <span class="sign-flower sign-flower-right">
+        🌸
+      </span>
+
+    </div>
+
+    <nav class="storybook-nav" aria-label="Main navigation">
+
+      <a href="#home">
+        🏡 Home
+      </a>
+
+      <a href="#features">
+        🌸 Explore the Village
+      </a>
+
+      <a href="#barnabyWorld">
+        🧸 Meet Barnaby
+      </a>
+
+    </nav>
+
+  </header>
+
+
+  <!-- =====================================
+       MAIN CONTENT
+  ====================================== -->
+
+  <main id="home">
+
+
+    <!-- =====================================
+         WELCOME SECTION
+    ====================================== -->
+
+    <section class="welcome storybook-hero">
+
+
+      <!-- MAGICAL HOMEPAGE EFFECTS -->
+
+      <div class="homepage-magic" aria-hidden="true">
+
+        <!-- Golden Fireflies -->
+
+        <span class="magic-firefly firefly-1"></span>
+        <span class="magic-firefly firefly-2"></span>
+        <span class="magic-firefly firefly-3"></span>
+        <span class="magic-firefly firefly-4"></span>
+        <span class="magic-firefly firefly-5"></span>
+        <span class="magic-firefly firefly-6"></span>
+
+
+        <!-- Floating Flower Petals -->
+
+        <span class="magic-petal petal-1">🌸</span>
+        <span class="magic-petal petal-2">🌸</span>
+        <span class="magic-petal petal-3">🌸</span>
+        <span class="magic-petal petal-4">🌸</span>
+        <span class="magic-petal petal-5">🌸</span>
+
+
+        <!-- Magical Stars -->
+
+        <span class="magic-star star-1">✦</span>
+        <span class="magic-star star-2">✧</span>
+        <span class="magic-star star-3">✦</span>
+
+      </div>
+
+
+      <!-- WELCOME CONTENT -->
+
+      <div class="welcome-content">
+
+        <span class="eyebrow">
+          ✦ A LITTLE PLACE FOR OUR BIG ADVENTURES ✦
+        </span>
+
+        <h1>
+          Welcome to<br>
+          Family HQ!
+        </h1>
+
+        <p>
+          A cozy little home for our growing family,
+          precious memories, and magical adventures.
+        </p>
+
+        <button id="exploreButton" type="button">
+          ✨ Let's Explore!
+        </button>
+
+
+        <!-- =====================================
+             BARNABY 2.0
+        ====================================== -->
+
+        <div class="barnaby-world" id="barnabyWorld">
+
+
+          <!-- Speech Bubble -->
+
+          <div
+            class="barnaby-speech"
+            id="barnabySpeech"
+            role="status"
+            aria-live="polite"
+          >
+
+            <p id="barnabyMessage">
+              Welcome to Family HQ! 🏡
+            </p>
+
+          </div>
+
+
+          <!-- Interactive Barnaby -->
+
+          <button
+            class="barnaby-character"
+            id="barnabyCharacter"
+            type="button"
+            aria-label="Talk to Barnaby the teddy bear"
+            aria-expanded="false"
+            aria-controls="barnabyMenu"
+          >
+
+            <span class="barnaby-sparkle sparkle-left">
+              ✨
+            </span>
+
+            <span class="barnaby-bear">
+              🧸
+            </span>
+
+            <span class="barnaby-sparkle sparkle-right">
+              ✨
+            </span>
+
+          </button>
+
+
+          <!-- Barnaby's Name -->
+
+          <p class="barnaby-name">
+            Barnaby
+          </p>
+
+
+          <!-- Interactive Menu -->
+
+          <div
+            class="barnaby-menu"
+            id="barnabyMenu"
+            hidden
+          >
+
+            <h3>
+              🧸 Where shall we go?
+            </h3>
+
+            <button
+              type="button"
+              class="barnaby-option"
+              data-barnaby-action="hello"
+            >
+              👋 Say Hello
+            </button>
+
+            <button
+              type="button"
+              class="barnaby-option"
+              data-barnaby-action="garden"
+            >
+              🌸 Baby Name Garden
+            </button>
+
+            <button
+              type="button"
+              class="barnaby-option"
+              data-barnaby-action="predictions"
+            >
+              🔮 Baby Predictions
+            </button>
+
+            <button
+              type="button"
+              class="barnaby-option"
+              data-barnaby-action="explore"
+            >
+              🏡 Explore Family HQ
+            </button>
+
+            <button
+              type="button"
+              class="barnaby-option"
+              data-barnaby-action="love"
+            >
+              ❤️ A Little Love
+            </button>
+
+            <button
+              type="button"
+              class="barnaby-option"
+              data-barnaby-action="surprise"
+            >
+              ✨ Surprise Me!
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         EXPLORE OUR LITTLE VILLAGE
+    ====================================== -->
+
+    <section id="features" class="village-section">
+
+      <div class="village-heading">
+
+        <span>✿ ✿ ✿</span>
+
+        <h2>
+          Explore Our Little Village
+        </h2>
+
+        <p>
+          Every little corner holds something special.
+        </p>
+
+      </div>
+
+
+      <!-- VILLAGE CARDS -->
+
+      <div class="village-grid">
+
+
+        <!-- FORTUNE TELLER -->
+
+        <a
+          class="village-card"
+          href="Pages/baby-predictions.html"
+        >
+
+          <span class="building">🔮</span>
+
+          <h3>The Fortune Teller's Cottage</h3>
+
+          <p>Baby Prediction Pool</p>
+
+          <span class="visit">
+            Make your predictions →
+          </span>
+
+        </a>
+
+
+        <!-- LITTLE LIBRARY -->
+
+        <a
+          class="village-card"
+          href="Pages/memories.html"
+        >
+
+          <span class="building">📖</span>
+
+          <h3>The Little Library</h3>
+
+          <p>Precious Memories</p>
+
+          <span class="visit">
+            Open our album →
+          </span>
+
+        </a>
+
+
+        <!-- VILLAGE POST OFFICE -->
+
+        <a
+          class="village-card"
+          href="Pages/keepsakes.html"
+        >
+
+          <span class="building">💌</span>
+
+          <h3>The Village Post Office</h3>
+
+          <p>Letters to Our Little One</p>
+
+          <span class="visit">
+            Read our letters →
+          </span>
+
+        </a>
+
+
+        <!-- DRAGON CASTLE -->
+
+        <a
+          class="village-card"
+          href="Dragon/dragon.html"
+        >
+
+          <span class="building">🏰</span>
+
+          <h3>The Dragon's Castle</h3>
+
+          <p>Sir Barnaby: Dragon Slayer</p>
+
+          <span class="visit">
+            Begin adventure →
+          </span>
+
+        </a>
+
+
+        <!-- NURSERY COTTAGE -->
+
+        <a
+          class="village-card"
+          href="Pages/baby-care.html"
+        >
+
+          <span class="building">🧸</span>
+
+          <h3>The Nursery Cottage</h3>
+
+          <p>Baby Care</p>
+
+          <span class="visit">
+            Come inside →
+          </span>
+
+        </a>
+
+
+        <!-- BABY NAME GARDEN -->
+
+        <a
+          class="village-card"
+          href="Pages/baby-names.html"
+        >
+
+          <span class="building">🌸</span>
+
+          <h3>The Naming Garden</h3>
+
+          <p>Baby Name Voting</p>
+
+          <span class="visit">
+            Vote for a name →
+          </span>
+
+        </a>
+
+
+        <!-- =====================================
+             NAPTIME SHOWDOWN
+        ====================================== -->
+
+        <a
+          class="village-card naptime-card"
+          href="Pages/NaptimeShowdown/index.html"
+        >
+
+          <span class="building">🥊</span>
+
+          <h3>Naptime Showdown</h3>
+
+          <p>DAD vs. MAMA</p>
+
+          <span class="visit">
+            Enter the arena →
+          </span>
+
+        </a>
+
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- =====================================
+       FOOTER
+  ====================================== -->
+
+  <footer>
+
+    <p class="family-quote">
+      ❤️ A kinder, brighter tomorrow together.
+    </p>
+
+  </footer>
+
+
+  <!-- =====================================
+       JAVASCRIPT
+  ====================================== -->
+
+  <script src="script.js"></script>
+
+</body>
+</html>

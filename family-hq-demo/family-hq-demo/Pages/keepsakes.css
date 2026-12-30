@@ -1,0 +1,133 @@
+* {
+    box-sizing: border-box;
+  }
+  
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #fff1e7, #f4dce3);
+    font-family: Georgia, serif;
+    color: #563b46;
+  }
+  
+  .letters-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px 20px;
+  }
+  
+  h1, h2 {
+    text-align: center;
+    color: #87465f;
+  }
+  
+  h1 {
+    font-size: 38px;
+  }
+  
+  .intro {
+    text-align: center;
+    font-style: italic;
+    margin-bottom: 35px;
+  }
+  
+  .writing-area {
+    max-width: 650px;
+    margin: auto;
+    padding: 25px;
+    background: #fffaf4;
+    border-radius: 18px;
+    box-shadow: 0 8px 20px #0002;
+  }
+  
+  #letterForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  input, select, textarea {
+    padding: 12px;
+    border: 1px solid #c8aab4;
+    border-radius: 8px;
+    font: inherit;
+  }
+  
+  textarea {
+    min-height: 150px;
+    resize: vertical;
+  }
+  
+  button {
+    padding: 14px;
+    background: #87465f;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  
+  button:hover {
+    background: #a65b78;
+  }
+  
+  .letter-collection {
+    margin-top: 50px;
+  }
+  
+  #lettersBoard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+  }
+  
+  .sticky-note {
+    padding: 20px;
+    min-height: 180px;
+    border: none;
+    border-radius: 4px;
+    box-shadow: 4px 6px 12px #0003;
+    cursor: pointer;
+    text-align: left;
+    color: #45363c;
+    font-family: Georgia, serif;
+    transform: rotate(-2deg);
+    overflow-wrap: anywhere;
+  }
+  
+  .sticky-note:nth-child(even) {
+    transform: rotate(2deg);
+  }
+  
+  .sticky-note:nth-child(3n) {
+    transform: rotate(-1deg);
+  }
+  
+  .yellow { background: #fff0a8; }
+  .pink { background: #f8d6df; }
+  .blue { background: #d4eafa; }
+  .cream { background: #fff8e6; }
+  
+  .sticky-note strong {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+  
+  .sticky-note p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  
+  .home-link {
+    display: block;
+    text-align: center;
+    margin-top: 45px;
+    color: #87465f;
+  }
+  
+  @media (max-width: 600px) {
+    h1 { font-size: 28px; }
+    .writing-area { padding: 18px; }
+  }

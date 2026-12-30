@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Letters to Our Little One | Family HQ</title>
+
+  <link rel="stylesheet" href="keepsakes.css">
+  <script type="module" src="keepsakes.js"></script>
+</head>
+
+<body>
+  <main class="letters-page">
+
+    <h1>💌 Letters to Our Little One</h1>
+
+    <p class="intro">
+      A collection of love, wishes, and memories
+      from the people who love you.
+    </p>
+
+    <section class="writing-area">
+      <h2>Leave a Letter ❤️</h2>
+
+      <form id="letterForm">
+
+        <label for="writerName">Your Name</label>
+        <input
+          type="text"
+          id="writerName"
+          maxlength="60"
+          required
+          placeholder="e.g. Aunt Sarah"
+        >
+
+        <label for="relationship">Your Relationship</label>
+
+<select id="relationship">
+  <option>Mom</option>
+  <option>Dad</option>
+  <option>Grandma</option>
+  <option>Grandpa</option>
+  <option>Aunt</option>
+  <option>Uncle</option>
+  <option>Cousin</option>
+  <option>Family Friend</option>
+  <option>Other</option>
+</select>
+
+        <label for="letterMessage">Your Letter</label>
+        <textarea
+          id="letterMessage"
+          maxlength="2000"
+          required
+          placeholder="Dear little one..."
+        ></textarea>
+
+        <button type="submit">
+          💌 Leave Your Letter
+        </button>
+
+      </form>
+
+      <p id="formStatus" aria-live="polite"></p>
+    </section>
+
+    <section class="letter-collection">
+      <h2>Our Little Letter Collection</h2>
+
+      <div id="lettersBoard"></div>
+    </section>
+
+    <a class="home-link" href="../index.html">
+      🏡 Return to Family HQ
+    </a>
+
+  </main>
+</body>
+</html>

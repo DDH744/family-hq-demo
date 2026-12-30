@@ -1,0 +1,471 @@
+/* =====================================
+   FAMILY HQ - FORTUNE TELLER'S COTTAGE
+===================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+
+  background-image:
+      linear-gradient(
+          rgba(230, 210, 245, 0.15),
+          rgba(230, 210, 245, 0.35)
+      ),
+      url("../Images/fortune-cottage.png");
+
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-color: #e9d9ff;
+
+  color: #49365f;
+  font-family: Georgia, serif;
+}
+
+/* MAIN PAGE */
+
+.prediction-page {
+  max-width: 1000px;
+  margin: auto;
+  padding: 30px 20px;
+}
+
+/* MAGICAL HEADER */
+
+.hero {
+  text-align: center;
+  padding: 45px 20px;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  color: #56346e;
+  text-shadow: 0 2px 10px white;
+}
+
+.hero h2 {
+  color: #56346e;
+  text-shadow: 0 2px 10px white;
+}
+
+.hero p {
+  font-size: 18px;
+  font-style: italic;
+  color: #56346e;
+  text-shadow: 0 1px 6px white;
+}
+
+/* CRYSTAL BALL */
+
+.crystal-ball {
+  font-size: 110px;
+
+  filter:
+      drop-shadow(0 0 15px #c77dff)
+      drop-shadow(0 0 30px #9d4edd);
+
+  animation: crystalFloat 3s ease-in-out infinite;
+}
+
+@keyframes crystalFloat {
+  0%, 100% {
+      transform: translateY(0);
+  }
+
+  50% {
+      transform: translateY(-12px);
+  }
+}
+
+/* PARCHMENT PANELS */
+
+.countdown-card,
+.prediction-form,
+.reveal-section {
+  background: rgba(255, 250, 239, 0.94);
+
+  border: 3px solid #d6b979;
+  border-radius: 22px;
+
+  padding: 30px;
+  margin: 30px auto;
+
+  box-shadow:
+      0 10px 30px rgba(75, 42, 100, 0.2),
+      0 0 25px rgba(210, 170, 255, 0.2);
+
+  backdrop-filter: blur(6px);
+}
+
+.countdown-card,
+.reveal-section {
+  text-align: center;
+}
+
+#countdown {
+  font-size: 28px;
+  font-weight: bold;
+  color: #8a4e9f;
+  margin-top: 20px;
+}
+
+/* PREDICTION FORM */
+
+.prediction-form {
+  max-width: 700px;
+}
+
+.prediction-form h2 {
+  text-align: center;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+label {
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 13px;
+  border: 2px solid #d6c2df;
+  border-radius: 10px;
+  font: inherit;
+  background: white;
+}
+
+.two-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+#predictionStatus {
+  text-align: center;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+/* BUTTONS */
+
+button {
+  padding: 16px 25px;
+  margin-top: 20px;
+
+  background: #7953a0;
+  color: white;
+
+  border: none;
+  border-radius: 30px;
+
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #9565ba;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.home-link:focus-visible {
+  outline: 3px solid #b45d93;
+  outline-offset: 3px;
+}
+
+/* BIRTHDAY PRESENT */
+
+.birthday-gift {
+  display: block;
+  width: fit-content;
+  margin: 30px auto;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+
+  font-size: 120px;
+  line-height: 1.3;
+  cursor: pointer;
+
+  filter: drop-shadow(
+      0 0 18px rgba(255, 192, 203, 0.8)
+  );
+
+  animation: giftFloat 3s ease-in-out infinite;
+}
+
+.birthday-gift:hover {
+  background: transparent;
+  transform: scale(1.08);
+}
+
+.birthday-gift:focus-visible {
+  outline: 3px solid #7953a0;
+  outline-offset: 8px;
+}
+
+.birthday-gift.shake {
+  animation: giftShake 0.5s ease;
+}
+
+.birthday-gift.opening {
+  animation: giftOpen 0.8s ease forwards;
+}
+
+@keyframes giftOpen {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  60% {
+    transform: scale(1.4) rotate(10deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+
+.sparkle-container {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  left: 50%;
+  top: -90px;
+  color: #e6ad2e;
+  font-size: 20px;
+  animation: sparkleBurst 0.85s ease-out forwards;
+}
+
+@keyframes sparkleBurst {
+  to {
+    transform:
+      translate(var(--spark-x), var(--spark-y))
+      rotate(180deg);
+    opacity: 0;
+  }
+}
+
+.gift-caption {
+  font-style: italic;
+  color: #7953a0;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+@keyframes giftFloat {
+  0%, 100% {
+      transform: translateY(0);
+  }
+
+  50% {
+      transform: translateY(-12px);
+  }
+}
+
+@keyframes giftShake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+  75% { transform: rotate(-6deg); }
+}
+
+@keyframes giftOpen {
+  0% {
+      transform: scale(1);
+      opacity: 1;
+  }
+
+  60% {
+      transform: scale(1.4) rotate(10deg);
+      opacity: 1;
+  }
+
+  100% {
+      transform: scale(0.2);
+      opacity: 0;
+  }
+}
+
+/* GOLDEN SPARKLES */
+
+.sparkle-container {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  left: 50%;
+  top: -90px;
+
+  color: #e6ad2e;
+  font-size: 20px;
+
+  animation: sparkleBurst 0.85s ease-out forwards;
+}
+
+@keyframes sparkleBurst {
+  to {
+      transform:
+          translate(var(--spark-x), var(--spark-y))
+          rotate(180deg);
+      opacity: 0;
+  }
+}
+
+/* REVEAL GALLERY */
+
+#revealGallery {
+  margin-top: 35px;
+  animation: galleryAppear 0.8s ease;
+}
+
+#predictionCounter {
+  color: #7953a0;
+  font-weight: bold;
+  margin-bottom: 25px;
+}
+
+#predictionResults {
+  max-width: 650px;
+  margin: 25px auto;
+}
+
+.prediction-parchment,
+.result-card {
+  background: linear-gradient(135deg, #fff9e8, #f6e5c8);
+  border: 5px double #c9a46b;
+  border-radius: 15px;
+
+  padding: 35px;
+  text-align: left;
+
+  box-shadow: 0 12px 30px #49365f33;
+  overflow-wrap: anywhere;
+
+  animation: parchmentAppear 0.5s ease;
+}
+
+.prediction-parchment h3 {
+  color: #7953a0;
+  text-align: center;
+  font-size: 25px;
+}
+
+.prediction-parchment p {
+  line-height: 1.8;
+  border-bottom: 1px dashed #d6c2a5;
+  padding-bottom: 8px;
+}
+
+.reveal-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+@keyframes galleryAppear {
+  from {
+      opacity: 0;
+      transform: translateY(25px);
+  }
+
+  to {
+      opacity: 1;
+      transform: translateY(0);
+  }
+}
+
+@keyframes parchmentAppear {
+  from {
+      opacity: 0;
+      transform: rotateY(-15deg);
+  }
+
+  to {
+      opacity: 1;
+      transform: rotateY(0);
+  }
+}
+
+/* RETURN HOME */
+
+.home-link {
+  display: block;
+  text-align: center;
+  margin: 40px 0;
+  color: #654284;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  body {
+      background-attachment: scroll;
+      background-position: 65% top;
+  }
+
+  .two-columns {
+      grid-template-columns: 1fr;
+  }
+
+  .countdown-card,
+  .prediction-form,
+  .reveal-section {
+      padding: 20px;
+  }
+
+  .prediction-parchment {
+      padding: 20px;
+  }
+
+  .birthday-gift {
+      font-size: 95px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .crystal-ball,
+  .birthday-gift,
+  .birthday-gift.shake,
+  .birthday-gift.opening,
+  .sparkle,
+  #revealGallery,
+  .prediction-parchment {
+      animation: none;
+  }
+}
