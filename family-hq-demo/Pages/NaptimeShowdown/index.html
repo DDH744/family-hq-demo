@@ -68,6 +68,19 @@ kbd{
 @media(max-width:650px){
  .controls{grid-template-columns:1fr}
 }
+html {
+    min-height: 100%;
+    background: #100b24;
+}
+
+body {
+    min-height: 100vh;
+    background-image: url("./arcade-background.png") !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}
 </style>
 </head>
 <body>
@@ -94,9 +107,24 @@ kbd{
       <option value="DAD">💙 DAD</option>
       <option value="MAMA">💜 MAMA</option>
     </select>
-  
+    <label for="arenaSelect">Arena:</label>
+
+    <select id="arenaSelect">
+        <option value="living">🛋️ Living Room</option>
+        <option value="nursery">🍼 Nursery</option>
+        <option value="kitchen">🍳 Kitchen</option>
+        <option value="backyard">🌳 Backyard</option>
+        <option value="midnight">🌙 Midnight Mayhem</option>
+        <option value="random">🎲 Random Arena</option>
+    </select>
     <button id="start">Start / Restart Fight</button>
+    <button id="soundToggle" type="button">
+      🔊 Sound: ON
+  </button>
   
+  <button id="musicToggle" type="button">
+      🎵 Music: OFF
+  </button>
   </div>
 
 <div class="controls">
@@ -116,1143 +144,2471 @@ kbd{
  </div>
 </div>
 </div>
-
 <script>
-"use strict";
-
-const canvas=document.getElementById("arena");
-const ctx=canvas.getContext("2d");
-const status=document.getElementById("status");
-const keys={};
-const ground=445;
-const gravity=0.72;
-
-let dad,mama,running=false,finished=false;
-let time=90,clock=0,particles=[];
-let announcement="",announceUntil=0;
-let lastFrame=0;
-// ========================================
-// SCREEN SHAKE SYSTEM
-// ========================================
-
-// ========================================
-// IMPROVED SCREEN SHAKE SYSTEM
-// ========================================
-
-let shakeFrames = 0;
-let shakeDuration = 0;
-let shakeStrength = 0;
-
-function triggerShake(strength, frames) {
-
-// A stronger hit replaces the previous shake.
-if (
-  shakeFrames <= 0 ||
-  strength >= shakeStrength
-) {
-  shakeStrength = strength;
-  shakeFrames = frames;
-  shakeDuration = frames;
-}
-}
-
-function updateShake() {
-
-  if (shakeFrames <= 0) {
-    shakeStrength = 0;
-    shakeDuration = 0;
-    return;
-  }
-
-  shakeFrames--;
-
-  if (shakeFrames <= 0) {
-    shakeStrength = 0;
-    shakeDuration = 0;
-  }
-}
-
-function getShakeOffset() {
-
-  if (shakeFrames <= 0) {
-    return { x: 0, y: 0 };
-  }
-
-  // Gradually reduce shake intensity.
-  const fade = shakeFrames / shakeDuration;
-
-  return {
-    x: (Math.random() * 2 - 1) * shakeStrength * fade,
-    y: (Math.random() * 2 - 1) * shakeStrength * fade
-  };
-}
-// ========================================
-// GAME MODE SETTINGS
+  "use strict";
+  
+  // ========================================
+  // NAPTIME SHOWDOWN
+  // COMPLETE ARCADE EDITION
+  // ========================================
+  
+  // ========================================
+  // GAME SETUP
+  // ========================================
+  
+  const canvas = document.getElementById("arena");
+  const ctx = canvas.getContext("2d");
+  const status = document.getElementById("status");
+  
+  const keys = {};
+  const comboInputs = {};
+  
+  const ground = 445;
+  const gravity = 0.72;
+  // ========================================
+// ARENA SELECTION SYSTEM
 // ========================================
 
-let gameMode="single";
-let playerCharacter="DAD";
-let aiDecisionTimer=0;
-let aiControls={};
+let selectedArena = "living";
+let currentArena = "living";
 
-function updateModeSettings(){
- gameMode=document.getElementById("gameMode").value;
- playerCharacter=document.getElementById("playerCharacter").value;
+const arenaNames = {
+    living: "LIVING ROOM",
+    nursery: "NURSERY",
+    kitchen: "KITCHEN",
+    backyard: "BACKYARD",
+    midnight: "MIDNIGHT MAYHEM"
+};
 
- document.getElementById("playerCharacter").disabled=
-  gameMode==="multi";
+function chooseArena() {
+
+    selectedArena =
+        document.getElementById("arenaSelect").value;
+
+    if (selectedArena === "random") {
+
+        const arenas = [
+            "living",
+            "nursery",
+            "kitchen",
+            "backyard",
+            "midnight"
+        ];
+
+        currentArena =
+            arenas[Math.floor(Math.random() * arenas.length)];
+
+    } else {
+        currentArena = selectedArena;
+    }
 }
-
-// ========================================
-// COMPUTER OPPONENT
-// ========================================
-
-function updateAI(){
-
- if(gameMode!=="single"||!running)return;
-
- const ai=playerCharacter==="DAD"?mama:dad;
- const human=playerCharacter==="DAD"?dad:mama;
-
- const c=ai.controls;
-
- // Clear previous AI inputs.
- Object.values(c).forEach(key=>{
-  keys[key]=false;
- });
-
- const distance=Math.abs(ai.x-human.x);
- const direction=human.x>ai.x?1:-1;
-
- // Decide what to do periodically.
- aiDecisionTimer--;
-
- if(aiDecisionTimer<=0){
-
-  aiDecisionTimer=18+Math.floor(Math.random()*20);
-
-  aiControls={
-   move:Math.random()<0.85,
-   attack:Math.random(),
-   defend:Math.random()<0.2,
-   jump:Math.random()<0.12,
-   crouch:Math.random()<0.15
-  };
- }
-
- if(!aiControls.move)return;
-
- // Approach opponent.
- if(distance>100){
-  if(direction<0)keys[c.left]=true;
-  else keys[c.right]=true;
- }
-
- // Retreat occasionally.
- if(distance<55&&Math.random()<0.04){
-  if(direction<0)keys[c.right]=true;
-  else keys[c.left]=true;
- }
-
- // Attack when close enough.
- if(distance<125){
-
-  if(aiControls.attack<0.4){
-   keys[c.punch]=true;
-  }else if(aiControls.attack<0.75){
-   keys[c.kick]=true;
-  }else if(aiControls.attack<0.9){
-   keys[c.special]=true;
+  let dad, mama;
+  let running = false;
+  let finished = false;
+  
+  let time = 90;
+  let clock = 0;
+  let particles = [];
+  
+  let announcement = "";
+  let announceUntil = 0;
+  
+  let currentRound = 1;
+  let dadWins = 0;
+  let mamaWins = 0;
+  let roundTransition = 0;
+  let matchWinner = null;
+  
+  let gameMode = "single";
+  let playerCharacter = "DAD";
+  
+  let aiDecisionTimer = 0;
+  let aiControls = {};
+  
+  let shakeFrames = 0;
+  let shakeDuration = 0;
+  let shakeStrength = 0;
+  
+  let victoryConfetti = [];
+  let victoryFrame = 0;
+  
+  let cinematicFrame = 0;
+  let cinematicOwner = null;
+  let cinematicFlash = 0;
+  
+  let slowMotionFrames = 0;
+  let slowMotionCounter = 0;
+  let pendingFinish = false;
+  let koSpecial = false;
+  
+  let visualFrame = 0;
+  let lastFrame = 0;
+  let accumulator = 0;
+  
+  // ========================================
+  // HELPERS
+  // ========================================
+  
+  function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
   }
-
-  if(aiControls.defend){
-   keys[c.block]=true;
+  
+  function say(text, frames = 80) {
+      announcement = text;
+      announceUntil = frames;
   }
-
-  if(aiControls.crouch){
-   keys[c.down]=true;
+  
+  function addEnergy(p, amount) {
+      p.energy = clamp(p.energy + amount, 0, 100);
   }
- }
-
- if(aiControls.jump){
-  keys[c.jump]=true;
- }
-}
-function fighter(name,x,color,hair,beard,stats,controls){
- return {
-  name,x,y:ground,vy:0,
-  color,hair,beard,stats,controls,
-  hp:1000,face:1,
-  crouch:false,block:false,
-  attack:null,attackUntil:0,
-  cooldown:0,stun:0,
-  combo:0,lastHit:-999,
-  specialCooldown:0,
-  flash:0
- };
-}
-
-function reset(){
-    shakeFrames = 0;
-shakeStrength = 0;
- dad=fighter("DAD",260,"#167f9b","#f2c45a",true,
-  {speed:3.6,punch:75,kick:100,rate:1},
-  {left:"a",right:"d",jump:"w",down:"s",
-   punch:"f",kick:"g",block:"h",special:"r"});
-
- mama=fighter("MAMA",700,"#ad397f","#704027",false,
-  {speed:4.6,punch:45,kick:65,rate:0.62},
-  {left:"ArrowLeft",right:"ArrowRight",
-   jump:"ArrowUp",down:"ArrowDown",
-   punch:"j",kick:"k",block:"l",special:"o"});
-
- running=true;finished=false;
- time=90;clock=0;particles=[];
- announcement="ROUND 1 — FIGHT!";
- announceUntil=110;
- status.textContent="Fight! Winner relaxes. Loser takes nap duty!";
- Object.keys(keys).forEach(k=>keys[k]=false);
-}
-
-function say(text,frames=80){
- announcement=text;
- announceUntil=frames;
-}
-
-function startAttack(p,type){
- if(!running||p.stun>0||p.cooldown>0||p.attack)return;
-
- let airborne=p.y<ground-2;
- let low=p.crouch&&!airborne;
- let damage=type==="punch"?p.stats.punch:p.stats.kick;
- let duration=(type==="punch"?35:47)*p.stats.rate;
- let reach=type==="punch"?90:115;
-
- if(airborne){
-  damage=Math.round(damage*1.1);
-  reach=105;
- }
-
- if(low){
-  damage=Math.round(damage*0.85);
-  reach=type==="kick"?135:85;
- }
-
- if(type==="special"){
-  low=false;
-  airborne=false;
-
-  if(p.name==="DAD"){
-   damage=145;
-   duration=55;
-   reach=115;
-  }else{
-   damage=20;
-   duration=45;
-   reach=110;
+  
+  function clearInputs() {
+      Object.keys(keys).forEach(k => keys[k] = false);
+      Object.keys(comboInputs).forEach(k => comboInputs[k] = false);
   }
- }
-
- p.attack={
-  type,damage,reach,low,airborne,
-  hit:false,
-  timer:Math.round(duration),
-  hitsLanded:0,
-  nextHitAt:Math.round(duration)-5
- };
-
- p.attackUntil=p.attack.timer;
- p.cooldown=Math.round(duration+12*p.stats.rate);
-}
-
-function hit(attacker,defender){
- const a=attacker.attack;
- if(!a || (a.hit && a.type!=="special"))return;
-
- const dx=defender.x-attacker.x;
- if(Math.abs(dx)>a.reach||Math.sign(dx)!==attacker.face)return;
-
- const vertical=Math.abs(defender.y-attacker.y);
- if(vertical>95)return;
-
- // High attacks miss crouching opponents.
- if(defender.crouch&&!a.low&&!a.airborne&&
-    a.type==="punch")return;
-
- // Low sweeps miss airborne opponents.
- if(a.low&&defender.y<ground-35)return;
-
- let damage=a.damage;
- let blocked=false;
-
- if(defender.block&&defender.y>=ground-3){
-  // Crouching block protects against low attacks.
-  // Standing block protects against mid/high attacks.
-  if(defender.crouch===a.low || !a.low&&!defender.crouch){
-   damage=Math.round(damage*0.12);
-   blocked=true;
+  
+  function updateModeSettings() {
+      gameMode = document.getElementById("gameMode").value;
+      playerCharacter = document.getElementById("playerCharacter").value;
+  
+      document.getElementById("playerCharacter").disabled =
+          gameMode === "multi";
   }
- }
-
- defender.hp=Math.max(0,defender.hp-damage);
- // ========================================
-// HEAVY HIT SCREEN SHAKE
-// ========================================
-
-if (!blocked) {
-
-if (attacker.name === "DAD") {
-
-  if (a.type === "special") {
-    triggerShake(7, 9);
+  
+  // ========================================
+  // RETRO ARCADE AUDIO
+  // ========================================
+  
+  let audioContext = null;
+  let soundEnabled = true;
+  let musicEnabled = false;
+  let musicTimer = null;
+  let musicStep = 0;
+  
+  function initializeAudio() {
+      if (!audioContext) {
+          const AudioContextClass =
+              window.AudioContext || window.webkitAudioContext;
+  
+          if (!AudioContextClass) return;
+  
+          audioContext = new AudioContextClass();
+      }
+  
+      if (audioContext.state === "suspended") {
+          audioContext.resume().catch(() => {});
+      }
   }
-  else if (a.type === "kick") {
-    triggerShake(8, 9);
+  
+  function playTone(
+      frequency,
+      duration = 0.1,
+      type = "square",
+      volume = 0.08,
+      slide = 0
+  ) {
+      if (!soundEnabled) return;
+  
+      initializeAudio();
+      if (!audioContext) return;
+  
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const now = audioContext.currentTime;
+  
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, now);
+  
+      if (slide !== 0) {
+          oscillator.frequency.exponentialRampToValueAtTime(
+              Math.max(1, frequency + slide),
+              now + duration
+          );
+      }
+  
+      gain.gain.setValueAtTime(Math.max(0.001, volume), now);
+      gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          now + duration
+      );
+  
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+  
+      oscillator.start(now);
+      oscillator.stop(now + duration);
   }
-  else if (a.type === "punch") {
-    triggerShake(5, 6);
+  
+  function soundPunch() {
+      playTone(180, 0.08, "sawtooth", 0.08, -120);
   }
-
-} else {
-
-  if (a.type === "special") {
-    triggerShake(6, 7);
+  
+  function soundKick() {
+      playTone(120, 0.14, "square", 0.1, -90);
   }
-  else if (a.type === "kick") {
-    triggerShake(3, 5);
+  
+  function soundBlock() {
+      playTone(450, 0.08, "triangle", 0.06, 150);
   }
-
-}
-}
- defender.flash=10;
-
- if(!blocked){
-    if(a.type==="special" && attacker.name==="DAD"){
- // Launch the opponent into the air.
- defender.vy=-17;
- defender.stun=32;
-}else if(a.type==="special" && attacker.name==="MAMA"){
- defender.stun=10;
-}else{
- defender.stun=12;
-}
-  defender.x+=attacker.face*(a.low?42:25);
-  defender.x=Math.max(45,Math.min(915,defender.x));
-  if(a.low&&defender.y===ground)defender.vy=-4;
-
-  if(clock-attacker.lastHit<90)attacker.combo++;
-  else attacker.combo=1;
-  attacker.lastHit=clock;
-
-  if(attacker.combo>=3)
-   say(attacker.name+" "+attacker.combo+" HIT COMBO!",45);
- }else{
-  attacker.combo=0;
- }
-// Create a colourful impact burst.
-createImpact(
- defender.x,
- defender.y-65,
- attacker.name==="DAD",
- blocked
-);
-
- for(let i=0;i<13;i++){
-  particles.push({
-   x:defender.x,y:defender.y-65,
-   vx:(Math.random()-.5)*11,
-   vy:(Math.random()-.5)*11,
-   life:25,color:blocked?"#75ddff":"#ffdf65"
+  
+  function soundSpecial(isDad) {
+      if (isDad) {
+          playTone(130, 0.35, "sawtooth", 0.12, 600);
+      } else {
+          playTone(650, 0.3, "square", 0.08, -400);
+      }
+  }
+  
+  function soundKO() {
+      playTone(420, 0.3, "sawtooth", 0.12, -350);
+  
+      setTimeout(() => {
+          playTone(150, 0.45, "square", 0.1, -100);
+      }, 180);
+  }
+  
+  function soundVictory() {
+      [523, 659, 784, 1046].forEach((note, i) => {
+          setTimeout(() => {
+              playTone(note, 0.25, "square", 0.06);
+          }, i * 180);
+      });
+  }
+  
+  const musicNotes = [
+      130.81, 164.81, 196.00, 261.63,
+      196.00, 164.81, 146.83, 196.00
+  ];
+  
+  function playMusicStep() {
+      if (!musicEnabled || !soundEnabled) return;
+  
+      playTone(
+          musicNotes[musicStep % musicNotes.length],
+          0.18,
+          "triangle",
+          0.025
+      );
+  
+      musicStep++;
+  }
+  
+  function startMusic() {
+      if (musicTimer) return;
+  
+      initializeAudio();
+      musicEnabled = true;
+  
+      playMusicStep();
+      musicTimer = setInterval(playMusicStep, 240);
+  }
+  
+  function stopMusic() {
+      musicEnabled = false;
+  
+      if (musicTimer) {
+          clearInterval(musicTimer);
+          musicTimer = null;
+      }
+  }
+  
+  document.getElementById("soundToggle").addEventListener("click", () => {
+      initializeAudio();
+      soundEnabled = !soundEnabled;
+  
+      document.getElementById("soundToggle").textContent =
+          soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
   });
- }
-
- if(a.type==="special" && attacker.name==="MAMA"){
- a.hitsLanded++;
- a.nextHitAt=a.timer-7;
-
- if(a.hitsLanded>=5){
-  a.hit=true;
- }
-}else{
- a.hit=true;
-}
-}
-
-function updateFighter(p,other){
- if(p.stun>0)p.stun--;
- if(p.cooldown>0)p.cooldown--;
- if(p.specialCooldown>0)p.specialCooldown--;
- if(p.flash>0)p.flash--;
-
- const c=p.controls;
- const canMove=p.stun===0;
-
- p.crouch=canMove&&!!keys[c.down]&&p.y>=ground;
- p.block=canMove&&!!keys[c.block]&&p.y>=ground;
-
- if(canMove&&!p.block&&!p.crouch){
-  if(keys[c.left])p.x-=p.stats.speed;
-  if(keys[c.right])p.x+=p.stats.speed;
- }
-
- if(canMove&&keys[c.jump]&&p.y>=ground&&
-    !p.crouch&&!p.block){
-  p.vy=p.name==="MAMA"?-15.3:-14;
- }
-
- p.vy+=gravity;
- p.y+=p.vy;
- if(p.y>=ground){p.y=ground;p.vy=0;}
-
- p.x=Math.max(45,Math.min(915,p.x));
- p.face=p.x<other.x?1:-1;
-
- if(canMove&&!p.block){
-  if(keys[c.punch])startAttack(p,"punch");
-  else if(keys[c.kick])startAttack(p,"kick");
-  else if(keys[c.special]&&p.specialCooldown===0){
-   startAttack(p,"special");
-   if(p.attack)p.specialCooldown=240;
+  
+  document.getElementById("musicToggle").addEventListener("click", () => {
+      initializeAudio();
+  
+      if (musicEnabled) stopMusic();
+      else startMusic();
+  
+      document.getElementById("musicToggle").textContent =
+          musicEnabled ? "🎵 Music: ON" : "🎵 Music: OFF";
+  });
+  
+  // ========================================
+  // SCREEN SHAKE
+  // ========================================
+  
+  function triggerShake(strength, frames) {
+      if (shakeFrames <= 0 || strength >= shakeStrength) {
+          shakeStrength = strength;
+          shakeFrames = frames;
+          shakeDuration = frames;
+      }
   }
- }
-
- if(p.attack){
- const a=p.attack;
- a.timer--;
-
- if(a.type==="special" && p.name==="MAMA"){
-  // Five separate punches, seven frames apart.
-  if(a.hitsLanded<5 &&
-     a.timer<=a.nextHitAt &&
-     a.timer>0){
-   hit(p,other);
-
-   // Prevent repeated hits during the same interval.
-   a.nextHitAt=a.timer-7;
+  
+  function updateShake() {
+      if (shakeFrames > 0) shakeFrames--;
+  
+      if (shakeFrames <= 0) {
+          shakeFrames = 0;
+          shakeStrength = 0;
+          shakeDuration = 0;
+      }
   }
- }else{
-  if(a.timer<=p.attackUntil*0.65 &&
-     a.timer>=p.attackUntil*0.25){
-   hit(p,other);
+  
+  function getShakeOffset() {
+      if (shakeFrames <= 0 || shakeDuration <= 0) {
+          return { x: 0, y: 0 };
+      }
+  
+      const fade = shakeFrames / shakeDuration;
+  
+      return {
+          x: (Math.random() * 2 - 1) * shakeStrength * fade,
+          y: (Math.random() * 2 - 1) * shakeStrength * fade
+      };
   }
- }
-
- if(a.timer<=0)p.attack=null;
-}
-}
-
-function update(){
- if(!running)return;
-
- clock++;
-
- updateAI();
-
- updateFighter(dad,mama);
- updateFighter(mama,dad);
-
- // Prevent fighters from occupying the same space.
- const gap=mama.x-dad.x;
- if(Math.abs(gap)<58){
-  const push=(58-Math.abs(gap))/2;
-  const dir=gap>=0?1:-1;
-  dad.x-=dir*push;
-  mama.x+=dir*push;
- }
-
- particles.forEach(p=>{
-  p.x+=p.vx;p.y+=p.vy;p.vy+=0.2;p.life--;
- });
- particles=particles.filter(p=>p.life>0);
-
- if(clock%60===0)time--;
-
- if(dad.hp<=0||mama.hp<=0||time<=0){
-  finish();
-  shakeFrames = 0;
-shakeDuration = 0;
-shakeStrength = 0;
- }
- if(announceUntil>0)announceUntil--;
-}
-
-function finish(){
- running=false;finished=true;
- let winner,loser;
-
- if(dad.hp===mama.hp){
-  status.textContent="DRAW! Both parents share nap duty!";
-  say("DOUBLE NAP DUTY!",999999);
-  return;
- }
-
- winner=dad.hp>mama.hp?dad:mama;
- loser=winner===dad?mama:dad;
-
- status.textContent=
-  winner.name+" WINS! "+loser.name+" is on nap duty!";
- say("NAPTIME FINISH! "+winner.name+" WINS!",999999);
-}
-
-function bar(x,y,value,color,label){
- ctx.fillStyle="#170f29";
- ctx.fillRect(x,y,385,30);
- ctx.fillStyle=color;
- ctx.fillRect(x+3,y+3,379*Math.max(0,value)/1000,24);
- ctx.strokeStyle="#fff3c4";
- ctx.lineWidth=2;ctx.strokeRect(x,y,385,30);
- ctx.fillStyle="white";
- ctx.font="bold 20px Arial";
- ctx.textAlign="left";
- ctx.fillText(label,x,y-9);
-}
-
+  
+  // ========================================
+  // PARTICLES
+  // ========================================
+  
+  function burst(x, y, color, count = 25, power = 8) {
+      for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1 + Math.random() * power;
+  
+          particles.push({
+              x, y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              life: 15 + Math.random() * 20,
+              maxLife: 35,
+              size: 2 + Math.random() * 6,
+              color,
+              impact: false
+          });
+      }
+  }
+  
+  function createImpact(x, y, isDad, blocked = false, big = false) {
+      const color = blocked
+          ? "#75ddff"
+          : isDad ? "#ffd54a" : "#ff55cc";
+  
+      particles.push({
+          x, y,
+          vx: 0,
+          vy: 0,
+          life: big ? 22 : 12,
+          maxLife: big ? 22 : 12,
+          size: big ? 55 : 25,
+          color,
+          impact: true
+      });
+  
+      burst(
+          x, y, color,
+          big ? 55 : 18,
+          big ? 15 : 8
+      );
+  }
+  
+  function updateParticles() {
+      particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.2;
+          p.life--;
+      });
+  
+      particles = particles.filter(p => p.life > 0);
+  }
+  
+  function drawParticles() {
+      particles.forEach(p => {
+          ctx.save();
+  
+          ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = p.impact ? 30 : 12;
+  
+          if (p.impact) {
+              const progress = 1 - p.life / p.maxLife;
+  
+              ctx.strokeStyle = p.color;
+              ctx.lineWidth = 7 * (1 - progress) + 1;
+  
+              ctx.beginPath();
+              ctx.arc(
+                  p.x,
+                  p.y,
+                  10 + progress * p.size * 2,
+                  0,
+                  Math.PI * 2
+              );
+              ctx.stroke();
+          } else {
+              ctx.fillStyle = p.color;
+  
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+              ctx.fill();
+          }
+  
+          ctx.restore();
+      });
+  }
+  
+  // ========================================
+  // FIGHTERS
+  // ========================================
+  
+  function fighter(name, x, color, hair, beard, stats, controls) {
+      return {
+          name,
+          x,
+          y: ground,
+          vy: 0,
+  
+          color,
+          hair,
+          beard,
+          stats,
+          controls,
+  
+          hp: 1000,
+          energy: 0,
+          face: name === "DAD" ? 1 : -1,
+  
+          crouch: false,
+          block: false,
+  
+          attack: null,
+          attackUntil: 0,
+  
+          cooldown: 0,
+          stun: 0,
+          combo: 0,
+          lastHit: -999,
+  
+          specialCooldown: 0,
+          flash: 0,
+  
+          hitReaction: 0,
+          hitReactionMax: 0,
+          hitDirection: 0,
+  
+          comboQueue: null,
+          lastAttackType: null
+      };
+  }
+  
+  function createFighters() {
+      dad = fighter(
+          "DAD", 260,
+          "#167f9b", "#f2c45a", true,
+          { speed: 3.6, punch: 75, kick: 100, rate: 1 },
+          {
+              left: "a",
+              right: "d",
+              jump: "w",
+              down: "s",
+              punch: "f",
+              kick: "g",
+              block: "h",
+              special: "r"
+          }
+      );
+  
+      mama = fighter(
+          "MAMA", 700,
+          "#ad397f", "#704027", false,
+          { speed: 4.6, punch: 45, kick: 65, rate: 0.62 },
+          {
+              left: "ArrowLeft",
+              right: "ArrowRight",
+              jump: "ArrowUp",
+              down: "ArrowDown",
+              punch: "j",
+              kick: "k",
+              block: "l",
+              special: "o"
+          }
+      );
+  }
+  
+  // ========================================
+  // MATCH MANAGEMENT
+  // ========================================
+  
+  function reset() {
+      currentRound = 1;
+      dadWins = 0;
+      mamaWins = 0;
+  
+      matchWinner = null;
+      finished = false;
+      running = false;
+  
+      roundTransition = 0;
+      clock = 0;
+  
+      cinematicFrame = 0;
+      cinematicOwner = null;
+      cinematicFlash = 0;
+  
+      slowMotionFrames = 0;
+      slowMotionCounter = 0;
+      pendingFinish = false;
+      koSpecial = false;
+  
+      shakeFrames = 0;
+      shakeDuration = 0;
+      shakeStrength = 0;
+  
+      victoryConfetti = [];
+      victoryFrame = 0;
+  
+      chooseArena();
+createFighters();
+startRound();
+  }
+  
+  function startRound() {
+      for (const p of [dad, mama]) {
+          p.hp = 1000;
+          p.energy = 0;
+  
+          p.y = ground;
+          p.vy = 0;
+  
+          p.stun = 0;
+          p.cooldown = 0;
+          p.specialCooldown = 0;
+  
+          p.attack = null;
+          p.attackUntil = 0;
+  
+          p.crouch = false;
+          p.block = false;
+  
+          p.combo = 0;
+          p.lastHit = -999;
+          p.flash = 0;
+  
+          p.hitReaction = 0;
+          p.hitReactionMax = 0;
+          p.hitDirection = 0;
+  
+          p.comboQueue = null;
+          p.lastAttackType = null;
+      }
+  
+      dad.x = 260;
+      mama.x = 700;
+      dad.face = 1;
+      mama.face = -1;
+  
+      time = 90;
+      clock = 0;
+      particles = [];
+  
+      roundTransition = 0;
+      cinematicFrame = 0;
+      cinematicOwner = null;
+      cinematicFlash = 0;
+  
+      slowMotionFrames = 0;
+      slowMotionCounter = 0;
+      pendingFinish = false;
+      koSpecial = false;
+  
+      clearInputs();
+  
+      aiDecisionTimer = 0;
+      aiControls = {};
+  
+      running = true;
+      finished = false;
+  
+      say("ROUND " + currentRound + " - FIGHT!", 110);
+  
+      status.textContent =
+          "Round " + currentRound +
+          " | Dad: " + dadWins +
+          " | Mama: " + mamaWins;
+  }
+  
+  function finish() {
+      if (!running) return;
+  
+      running = false;
+      pendingFinish = false;
+  
+      soundKO();
+  
+      shakeFrames = 0;
+      shakeDuration = 0;
+      shakeStrength = 0;
+  
+      if (dad.hp === mama.hp) {
+          say("DRAW! REPLAY ROUND!", 150);
+  
+          status.textContent =
+              "Round " + currentRound + " is a draw!";
+  
+          roundTransition = 180;
+          return;
+      }
+  
+      const winner = dad.hp > mama.hp ? dad : mama;
+  
+      if (winner === dad) dadWins++;
+      else mamaWins++;
+  
+      say(
+          koSpecial
+              ? "CINEMATIC K.O.! " + winner.name + " WINS!"
+              : "K.O.! " + winner.name + " WINS!",
+          150
+      );
+  
+      if (dadWins >= 2 || mamaWins >= 2) {
+          finished = true;
+          matchWinner = winner.name;
+  
+          status.textContent =
+              winner.name + " IS THE NAPTIME CHAMPION!";
+  
+          initializeVictory();
+          soundVictory();
+          return;
+      }
+  
+      status.textContent =
+          "Dad: " + dadWins + " | Mama: " + mamaWins;
+  
+      currentRound++;
+      roundTransition = 180;
+  }
+  
+  // ========================================
+  // COMPUTER OPPONENT
+  // ========================================
+  
+  function updateAI() {
+      if (gameMode !== "single" || !running) return;
+  
+      const ai = playerCharacter === "DAD" ? mama : dad;
+      const human = playerCharacter === "DAD" ? dad : mama;
+      const c = ai.controls;
+  
+      Object.values(c).forEach(key => {
+          keys[key] = false;
+      });
+  
+      const distance = Math.abs(ai.x - human.x);
+      const direction = human.x > ai.x ? 1 : -1;
+  
+      aiDecisionTimer--;
+  
+      if (aiDecisionTimer <= 0) {
+          aiDecisionTimer = 18 + Math.floor(Math.random() * 20);
+  
+          aiControls = {
+              move: Math.random() < 0.85,
+              attack: Math.random(),
+              defend: Math.random() < 0.2,
+              jump: Math.random() < 0.12,
+              crouch: Math.random() < 0.15
+          };
+      }
+  
+      if (aiControls.move) {
+          if (distance > 100) {
+              keys[direction < 0 ? c.left : c.right] = true;
+          }
+  
+          if (distance < 55 && Math.random() < 0.04) {
+              keys[direction < 0 ? c.right : c.left] = true;
+          }
+      }
+  
+      if (distance < 125) {
+          if (ai.energy >= 100 && distance < 115) {
+              keys[c.special] = true;
+          } else if (aiControls.attack < 0.4) {
+              keys[c.punch] = true;
+          } else if (aiControls.attack < 0.75) {
+              keys[c.kick] = true;
+          }
+  
+          if (aiControls.defend) keys[c.block] = true;
+          if (aiControls.crouch) keys[c.down] = true;
+      }
+  
+      if (aiControls.jump) keys[c.jump] = true;
+  }
+  
+  // ========================================
+  // CINEMATIC SPECIAL ATTACKS
+  // ========================================
+  
+  function activateCinematic(p) {
+      cinematicOwner = p.name;
+      cinematicFrame = 42;
+      cinematicFlash = 12;
+  
+      const isDad = p.name === "DAD";
+      const color = isDad ? "#ffd54a" : "#ff55cc";
+  
+      burst(p.x, p.y - 95, color, isDad ? 65 : 45, 12);
+      triggerShake(isDad ? 9 : 6, 12);
+  
+      say(
+          isDad
+              ? "DAD: POWERHOUSE UPPERCUT!"
+              : "MAMA: RAPID-FIRE FURY!",
+          55
+      );
+  }
+  
+  function triggerCinematicKO(attacker) {
+      koSpecial = true;
+      pendingFinish = true;
+  
+      slowMotionFrames = 48;
+      slowMotionCounter = 0;
+      cinematicFlash = 18;
+  
+      triggerShake(13, 18);
+  
+      const color = attacker.name === "DAD"
+          ? "#ffd54a"
+          : "#ff55cc";
+  
+      const target = attacker === dad ? mama : dad;
+  
+      burst(target.x, ground - 110, color, 90, 18);
+      say("CINEMATIC K.O.!", 100);
+  }
+  
+  // ========================================
+  // COMBO SYSTEM
+  // ========================================
+  
+  // Only queue a DIFFERENT normal attack.
+  // The second key must be pressed while the
+  // first attack is in its recovery window.
+  
+  function queueComboInput(key) {
+      if (!running || pendingFinish) return;
+  
+      const p =
+          ["f", "g"].includes(key) ? dad :
+          ["j", "k"].includes(key) ? mama : null;
+  
+      if (!p || !p.attack || p.stun > 0) return;
+  
+      // Don't let a human input control the AI.
+      if (
+          gameMode === "single" &&
+          p.name !== playerCharacter
+      ) return;
+  
+      const a = p.attack;
+  
+      if (a.type === "special") return;
+  
+      const nextType =
+          key === p.controls.punch ? "punch" : "kick";
+  
+      // Alternate attack types for smoother combos.
+      if (nextType === a.type) return;
+  
+      const progress = 1 - a.timer / p.attackUntil;
+  
+      // Accept the follow-up during the final
+      // 45% of the current animation.
+      if (progress >= 0.55 && progress < 1) {
+          p.comboQueue = nextType;
+      }
+  }
+  
+  // ========================================
+  // ATTACKS
+  // ========================================
+  
+  function startAttack(p, type) {
+      if (
+          !running ||
+          pendingFinish ||
+          p.stun > 0 ||
+          p.cooldown > 0 ||
+          p.attack
+      ) return;
+  
+      if (type === "special") {
+          if (p.energy < 100 || p.specialCooldown > 0) {
+              return;
+          }
+  
+          p.energy = 0;
+          p.specialCooldown = 240;
+          activateCinematic(p);
+      }
+  
+      let airborne = p.y < ground - 2;
+      let low = p.crouch && !airborne;
+  
+      let damage = type === "punch"
+          ? p.stats.punch
+          : p.stats.kick;
+  
+      let duration =
+          (type === "punch" ? 35 : 47) * p.stats.rate;
+  
+      let reach = type === "punch" ? 90 : 115;
+  
+      if (airborne) {
+          damage = Math.round(damage * 1.1);
+          reach = 105;
+      }
+  
+      if (low) {
+          damage = Math.round(damage * 0.85);
+          reach = type === "kick" ? 135 : 85;
+      }
+  
+      if (type === "special") {
+          low = false;
+          airborne = false;
+  
+          if (p.name === "DAD") {
+              damage = 145;
+              duration = 55;
+              reach = 115;
+          } else {
+              damage = 20;
+              duration = 45;
+              reach = 110;
+          }
+      }
+  
+      p.attack = {
+          type,
+          damage,
+          reach,
+          low,
+          airborne,
+  
+          hit: false,
+          timer: Math.round(duration),
+          hitsLanded: 0,
+          nextHitAt: Math.round(duration) - 5
+      };
+  
+      p.attackUntil = p.attack.timer;
+      p.cooldown = Math.round(duration + 12 * p.stats.rate);
+  }
+  
+  function hit(attacker, defender) {
+      const a = attacker.attack;
+  
+      if (!a || a.hit) return;
+  
+      const dx = defender.x - attacker.x;
+  
+      if (
+          Math.abs(dx) > a.reach ||
+          Math.sign(dx) !== attacker.face
+      ) return;
+  
+      if (Math.abs(defender.y - attacker.y) > 95) return;
+  
+      if (
+          defender.crouch &&
+          !a.low &&
+          !a.airborne &&
+          a.type === "punch"
+      ) return;
+  
+      if (a.low && defender.y < ground - 35) return;
+  
+      let damage = a.damage;
+      let blocked = false;
+  
+      if (defender.block && defender.y >= ground - 3) {
+          if (
+              defender.crouch === a.low ||
+              (!a.low && !defender.crouch)
+          ) {
+              damage = Math.round(damage * 0.12);
+              blocked = true;
+          }
+      }
+  
+      // Sound
+      if (blocked) soundBlock();
+      else if (a.type === "special") {
+          soundSpecial(attacker.name === "DAD");
+      } else if (a.type === "kick") soundKick();
+      else soundPunch();
+  
+      defender.hp = Math.max(0, defender.hp - damage);
+      defender.flash = 10;
+  
+      // Hit reaction
+      defender.hitReaction = blocked ? 5 : 14;
+      defender.hitReactionMax = defender.hitReaction;
+      defender.hitDirection = attacker.face;
+  
+      // Energy
+      if (a.type !== "special") {
+          addEnergy(attacker, a.type === "punch" ? 8 : 12);
+      }
+  
+      addEnergy(defender, blocked ? 6 : 5);
+  
+      if (!blocked) {
+          if (attacker.name === "DAD") {
+              if (a.type === "special") triggerShake(10, 12);
+              else if (a.type === "kick") triggerShake(8, 9);
+              else triggerShake(5, 6);
+          } else {
+              if (a.type === "special") triggerShake(7, 8);
+              else if (a.type === "kick") triggerShake(3, 5);
+          }
+  
+          if (a.type === "special" && attacker.name === "DAD") {
+              defender.vy = -17;
+              defender.stun = 32;
+          } else if (
+              a.type === "special" &&
+              attacker.name === "MAMA"
+          ) {
+              defender.stun = 10;
+          } else {
+              defender.stun = 12;
+          }
+  
+          defender.x += attacker.face * (a.low ? 42 : 25);
+          defender.x = clamp(defender.x, 45, 915);
+  
+          if (a.low && defender.y === ground) {
+              defender.vy = -4;
+          }
+  
+          if (clock - attacker.lastHit < 90) {
+              attacker.combo++;
+          } else {
+              attacker.combo = 1;
+          }
+  
+          attacker.lastHit = clock;
+  
+          if (attacker.combo >= 3) {
+              say(
+                  attacker.name + " " +
+                  attacker.combo + " HIT COMBO!",
+                  45
+              );
+          }
+      } else {
+          attacker.combo = 0;
+      }
+  
+      const isSpecial = a.type === "special";
+  
+      const isFinalMamaHit =
+          isSpecial &&
+          attacker.name === "MAMA" &&
+          a.hitsLanded === 4;
+  
+      createImpact(
+          defender.x,
+          defender.y - 65,
+          attacker.name === "DAD",
+          blocked,
+          isSpecial &&
+              (attacker.name === "DAD" || isFinalMamaHit)
+      );
+  
+      if (isSpecial && attacker.name === "MAMA") {
+          a.hitsLanded++;
+  
+          if (a.hitsLanded >= 5) {
+              a.hit = true;
+              cinematicFlash = 10;
+              triggerShake(10, 12);
+          }
+      } else {
+          a.hit = true;
+      }
+  
+      if (
+          isSpecial &&
+          defender.hp <= 0 &&
+          !pendingFinish
+      ) {
+          triggerCinematicKO(attacker);
+      }
+  }
+  
+  // ========================================
+  // FIGHTER MOVEMENT AND COMBO EXECUTION
+  // ========================================
+  
+  function updateFighter(p, other) {
+      if (p.stun > 0) p.stun--;
+      if (p.cooldown > 0) p.cooldown--;
+      if (p.specialCooldown > 0) p.specialCooldown--;
+      if (p.flash > 0) p.flash--;
+      if (p.hitReaction > 0) p.hitReaction--;
+  
+      if (p.stun > 0) {
+          p.comboQueue = null;
+      }
+  
+      const c = p.controls;
+      const canMove = p.stun === 0;
+  
+      p.crouch =
+          canMove && !!keys[c.down] && p.y >= ground;
+  
+      p.block =
+          canMove && !!keys[c.block] && p.y >= ground;
+  
+      if (canMove && !p.block && !p.crouch) {
+          if (keys[c.left]) p.x -= p.stats.speed;
+          if (keys[c.right]) p.x += p.stats.speed;
+      }
+  
+      if (
+          canMove &&
+          keys[c.jump] &&
+          p.y >= ground &&
+          !p.crouch &&
+          !p.block
+      ) {
+          p.vy = p.name === "MAMA" ? -15.3 : -14;
+      }
+  
+      p.vy += gravity;
+      p.y += p.vy;
+  
+      if (p.y >= ground) {
+          p.y = ground;
+          p.vy = 0;
+      }
+  
+      p.x = clamp(p.x, 45, 915);
+      p.face = p.x < other.x ? 1 : -1;
+  
+      if (canMove && !p.block) {
+          if (
+              keys[c.special] &&
+              p.energy >= 100 &&
+              p.specialCooldown === 0
+          ) {
+              startAttack(p, "special");
+          } else if (keys[c.punch]) {
+              startAttack(p, "punch");
+          } else if (keys[c.kick]) {
+              startAttack(p, "kick");
+          }
+      }
+  
+      if (!p.attack) return;
+  
+      const a = p.attack;
+      a.timer--;
+  
+      if (a.type === "special" && p.name === "MAMA") {
+          if (
+              a.hitsLanded < 5 &&
+              a.timer <= a.nextHitAt &&
+              a.timer > 0
+          ) {
+              hit(p, other);
+              a.nextHitAt = a.timer - 7;
+          }
+      } else {
+          if (
+              a.timer <= p.attackUntil * 0.65 &&
+              a.timer >= p.attackUntil * 0.25
+          ) {
+              hit(p, other);
+          }
+      }
+  
+      // Finish attack and optionally chain a combo.
+      if (a.timer <= 0) {
+          if (!a.hit && a.type !== "special") {
+              addEnergy(p, 2);
+          }
+  
+          p.lastAttackType = a.type;
+          p.attack = null;
+  
+          const nextAttack = p.comboQueue;
+          p.comboQueue = null;
+  
+          if (
+              nextAttack &&
+              a.type !== "special" &&
+              p.stun === 0 &&
+              running &&
+              !pendingFinish
+          ) {
+              p.cooldown = 0;
+              startAttack(p, nextAttack);
+          }
+      }
+  }
+  
+  // ========================================
+  // GAME UPDATE
+  // ========================================
+  
+  function update() {
+      if (roundTransition > 0) {
+          roundTransition--;
+  
+          if (roundTransition === 0) {
+              startRound();
+          }
+  
+          return;
+      }
+  
+      if (!running) return;
+  
+      clock++;
+  
+      if (cinematicFrame > 0) cinematicFrame--;
+      if (cinematicFlash > 0) cinematicFlash--;
+      if (announceUntil > 0) announceUntil--;
+  
+      // Slow-motion K.O.
+      if (pendingFinish) {
+          slowMotionCounter++;
+  
+          if (slowMotionCounter % 3 === 0) {
+              for (const p of [dad, mama]) {
+                  p.vy += gravity;
+                  p.y += p.vy;
+  
+                  if (p.y >= ground) {
+                      p.y = ground;
+                      p.vy = 0;
+                  }
+              }
+  
+              updateParticles();
+          }
+  
+          slowMotionFrames--;
+  
+          if (slowMotionFrames <= 0) {
+              finish();
+          }
+  
+          return;
+      }
+  
+      updateAI();
+  
+      updateFighter(dad, mama);
+  
+      if (dad.hp > 0 && mama.hp > 0 && !pendingFinish) {
+          updateFighter(mama, dad);
+      }
+  
+      const gap = mama.x - dad.x;
+  
+      if (Math.abs(gap) < 58) {
+          const push = (58 - Math.abs(gap)) / 2;
+          const dir = gap >= 0 ? 1 : -1;
+  
+          dad.x -= dir * push;
+          mama.x += dir * push;
+  
+          dad.x = clamp(dad.x, 45, 915);
+          mama.x = clamp(mama.x, 45, 915);
+      }
+  
+      updateParticles();
+  
+      if (clock % 60 === 0) time--;
+  
+      if (
+          !pendingFinish &&
+          (dad.hp <= 0 || mama.hp <= 0 || time <= 0)
+      ) {
+          finish();
+      }
+  }
+  
+  // ========================================
+  // ATTACK TRAILS
+  // ========================================
+  
+  function drawAttackTrail(p) {
+      if (!p.attack) return;
+  
+      const a = p.attack;
+      const progress = 1 - a.timer / p.attackUntil;
+  
+      if (progress < 0.15 || progress > 0.85) return;
+  
+      const power = Math.sin(progress * Math.PI);
+      const isDad = p.name === "DAD";
+  
+      ctx.save();
+      ctx.translate(p.x, p.y);
+  
+      if (p.face < 0) ctx.scale(-1, 1);
+  
+      ctx.globalAlpha = 0.65 * power;
+      ctx.strokeStyle = isDad ? "#ffd54a" : "#ff55cc";
+      ctx.shadowColor = isDad ? "#ff9900" : "#ff00dd";
+      ctx.shadowBlur = 25;
+      ctx.lineWidth = isDad ? 12 : 8;
+      ctx.lineCap = "round";
+  
+      const bodyHeight = p.crouch ? 85 : 135;
+  
+      ctx.beginPath();
+  
+      if (a.type === "kick") {
+          ctx.arc(
+              15,
+              -bodyHeight * 0.45,
+              80,
+              -1.1,
+              0.6
+          );
+      } else if (a.type === "special" && isDad) {
+          ctx.moveTo(25, -bodyHeight + 50);
+          ctx.quadraticCurveTo(
+              70,
+              -bodyHeight,
+              40,
+              -bodyHeight - 100
+          );
+      } else {
+          ctx.moveTo(35, -bodyHeight + 25);
+          ctx.lineTo(110, -bodyHeight + 25);
+      }
+  
+      ctx.stroke();
+      ctx.restore();
+  }
+  
+  // ========================================
+  // IMPROVED CHARACTER ANIMATIONS
+  // ========================================
+  
+  function drawFighter(p) {
+      ctx.save();
+  
+      const isDad = p.name === "DAD";
+      const attacking = !!p.attack;
+      const attackType = attacking ? p.attack.type : "";
+  
+      const airborne = p.y < ground - 3;
+      const crouching = p.crouch;
+      const blocking = p.block;
+  
+      const moving =
+          (keys[p.controls.left] || keys[p.controls.right]) &&
+          !crouching &&
+          !blocking &&
+          !attacking &&
+          p.stun === 0;
+  
+      const speed = isDad ? 0.19 : 0.28;
+  
+      const walkCycle = moving
+          ? Math.sin(clock * speed)
+          : 0;
+  
+      const walkOpposite = moving
+          ? Math.sin(clock * speed + Math.PI)
+          : 0;
+  
+      const breathing = Math.sin(clock * 0.06) * 2;
+  
+      const attackProgress = attacking
+          ? 1 - p.attack.timer / p.attackUntil
+          : 0;
+  
+      function easeOut(t) {
+          return 1 - Math.pow(1 - t, 3);
+      }
+  
+      function attackMotion(progress) {
+          if (progress < 0.25) {
+              return -easeOut(progress / 0.25) * 0.25;
+          }
+  
+          if (progress < 0.55) {
+              return easeOut((progress - 0.25) / 0.30);
+          }
+  
+          return 1 - easeOut((progress - 0.55) / 0.45);
+      }
+  
+      const strike = attacking
+          ? attackMotion(attackProgress)
+          : 0;
+  
+      // Hit reaction
+      let hurt = 0;
+      let recoilLean = 0;
+  
+      if (p.hitReaction > 0 && p.hitReactionMax > 0) {
+          const progress =
+              p.hitReaction / p.hitReactionMax;
+  
+          const impact = Math.sin(progress * Math.PI);
+  
+          hurt = p.hitDirection * impact * 14;
+          recoilLean = -impact * 18;
+      }
+  
+      ctx.translate(p.x + hurt, p.y);
+  
+      if (p.face < 0) ctx.scale(-1, 1);
+  
+      // Shadow
+      ctx.fillStyle = "#0005";
+      ctx.beginPath();
+      ctx.ellipse(
+          0, 5,
+          airborne ? 24 : 38,
+          airborne ? 5 : 10,
+          0, 0, Math.PI * 2
+      );
+      ctx.fill();
+  
+      const bodyHeight = crouching ? 85 : 135;
+  
+      let bodyLean = 0;
+  
+      if (moving) bodyLean = isDad ? 3 : 7;
+      if (attacking) bodyLean = strike * (isDad ? 12 : 8);
+      if (p.stun > 0) bodyLean = -12;
+  
+      const jumpPose = airborne
+          ? p.vy < 0 ? -8 : 8
+          : 0;
+  
+      ctx.translate(
+          bodyLean + recoilLean,
+          breathing + jumpPose
+      );
+  
+      // Legs
+      ctx.strokeStyle = "#25283d";
+      ctx.lineWidth = 18;
+      ctx.lineCap = "round";
+  
+      let frontFootX = 18;
+      let backFootX = -18;
+      let frontFootY = 0;
+      let backFootY = 0;
+  
+      if (moving) {
+          frontFootX += walkCycle * (isDad ? 17 : 25);
+          backFootX += walkOpposite * (isDad ? 17 : 25);
+  
+          frontFootY = -Math.abs(walkCycle) * 10;
+          backFootY = -Math.abs(walkOpposite) * 10;
+      }
+  
+      if (airborne) {
+          frontFootX = 35;
+          backFootX = -28;
+          frontFootY = -25;
+          backFootY = -15;
+      }
+  
+      if (attacking && attackType === "kick") {
+          const kneeLift = Math.max(0, strike);
+          frontFootX = 20 + kneeLift * 95;
+          frontFootY = -kneeLift * 60;
+      }
+  
+      ctx.beginPath();
+      ctx.moveTo(-12, -bodyHeight * 0.45);
+      ctx.lineTo(backFootX, backFootY);
+      ctx.stroke();
+  
+      ctx.beginPath();
+      ctx.moveTo(12, -bodyHeight * 0.45);
+      ctx.lineTo(frontFootX, frontFootY);
+      ctx.stroke();
+  
+      // Torso
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.roundRect(
+          -27, -bodyHeight,
+          54, bodyHeight * 0.60, 13
+      );
+      ctx.fill();
+  
+      // Belt
+      ctx.fillStyle = "#282536";
+      ctx.fillRect(
+          -25,
+          -bodyHeight * 0.48,
+          50,
+          10
+      );
+  
+      // Arms
+      ctx.strokeStyle = "#edba91";
+      ctx.lineWidth = 14;
+      ctx.lineCap = "round";
+  
+      let frontArmX = 40;
+      let frontArmY = -bodyHeight + 55;
+      let backArmX = -40;
+      let backArmY = -bodyHeight + 55;
+  
+      if (moving) {
+          frontArmX += walkOpposite * 20;
+          backArmX += walkCycle * 20;
+      }
+  
+      if (airborne) {
+          frontArmX = 45;
+          frontArmY = -bodyHeight + 5;
+          backArmX = -35;
+          backArmY = -bodyHeight + 15;
+      }
+  
+      if (attacking && attackType === "punch") {
+          const extension = Math.max(0, strike);
+  
+          frontArmX = 35 + extension * (isDad ? 75 : 90);
+          frontArmY = -bodyHeight + 25;
+  
+          backArmX = -30;
+          backArmY = -bodyHeight + 20;
+      }
+  
+      if (attacking && attackType === "kick") {
+          frontArmX = 25;
+          frontArmY = -bodyHeight + 35;
+  
+          backArmX = -30;
+          backArmY = -bodyHeight + 15;
+      }
+  
+      if (attacking && attackType === "special") {
+          if (isDad) {
+              frontArmX = 35 + strike * 25;
+              frontArmY = -bodyHeight - strike * 110;
+  
+              backArmX = -25;
+              backArmY = -bodyHeight + 30;
+          } else {
+              const rapidPunch = Math.sin(clock * 1.2) * 35;
+  
+              frontArmX = 65 + rapidPunch;
+              frontArmY = -bodyHeight + 20;
+  
+              backArmX = -25 + Math.abs(rapidPunch);
+              backArmY = -bodyHeight + 25;
+          }
+      }
+  
+      if (blocking) {
+          frontArmX = 20;
+          frontArmY = -bodyHeight - 5;
+  
+          backArmX = -15;
+          backArmY = -bodyHeight - 10;
+      }
+  
+      ctx.beginPath();
+      ctx.moveTo(-22, -bodyHeight + 25);
+      ctx.lineTo(backArmX, backArmY);
+      ctx.stroke();
+  
+      ctx.beginPath();
+      ctx.moveTo(22, -bodyHeight + 25);
+      ctx.lineTo(frontArmX, frontArmY);
+      ctx.stroke();
+  
+      // Neck
+      ctx.fillStyle = "#f2c49b";
+      ctx.fillRect(-9, -bodyHeight - 12, 18, 18);
+  
+      // Head
+      ctx.beginPath();
+      ctx.arc(
+          0, -bodyHeight - 30,
+          27, 0, Math.PI * 2
+      );
+      ctx.fill();
+  
+      // Hair
+      ctx.fillStyle = p.hair;
+      ctx.beginPath();
+      ctx.ellipse(
+          -2, -bodyHeight - 48,
+          28, 13, -0.15,
+          Math.PI, Math.PI * 2
+      );
+      ctx.fill();
+  
+      if (!isDad) {
+          const hairFlow =
+              Math.sin(clock * 0.15) * 8 +
+              walkCycle * 8 +
+              (attacking ? strike * 12 : 0);
+  
+          ctx.strokeStyle = p.hair;
+          ctx.lineWidth = 16;
+  
+          ctx.beginPath();
+          ctx.moveTo(-17, -bodyHeight - 48);
+          ctx.quadraticCurveTo(
+              -45 - hairFlow,
+              -bodyHeight - 10,
+              -32 - hairFlow,
+              -bodyHeight + 35
+          );
+          ctx.stroke();
+      } else {
+          ctx.fillStyle = p.hair;
+          ctx.beginPath();
+          ctx.ellipse(
+              3, -bodyHeight - 13,
+              18, 12, 0,
+              0, Math.PI
+          );
+          ctx.fill();
+      }
+  
+      // Eye
+      ctx.fillStyle = "#242033";
+      ctx.beginPath();
+      ctx.arc(
+          14, -bodyHeight - 32,
+          3, 0, Math.PI * 2
+      );
+      ctx.fill();
+  
+      // Special glow
+      if (attacking && attackType === "special") {
+          ctx.save();
+  
+          ctx.fillStyle = isDad ? "#ffcc00" : "#ff44cc";
+          ctx.shadowColor = isDad ? "#ff9900" : "#ff00aa";
+          ctx.shadowBlur = 30;
+  
+          ctx.beginPath();
+          ctx.arc(
+              frontArmX,
+              frontArmY,
+              12 + Math.max(0, strike) * 18,
+              0,
+              Math.PI * 2
+          );
+          ctx.fill();
+  
+          ctx.restore();
+      }
+  
+      // Block shield
+      if (blocking) {
+          ctx.strokeStyle = "#9de7ff";
+          ctx.lineWidth = 5;
+  
+          ctx.beginPath();
+          ctx.arc(
+              15, -bodyHeight + 35,
+              40, -1.2, 1.2
+          );
+          ctx.stroke();
+      }
+  
+      // Damage flash
+      if (p.flash > 0) {
+          ctx.globalAlpha = 0.25;
+          ctx.fillStyle = "#ffffff";
+  
+          ctx.beginPath();
+          ctx.arc(
+              0, -bodyHeight + 20,
+              55, 0, Math.PI * 2
+          );
+          ctx.fill();
+      }
+  
+      ctx.restore();
+  }
+  
+  // ========================================
+  // CINEMATIC VISUAL EFFECTS
+  // ========================================
+  
+  function drawCinematicEffects() {
+      if (cinematicFrame <= 0 || !cinematicOwner) return;
+  
+      const p = cinematicOwner === "DAD" ? dad : mama;
+      const isDad = p.name === "DAD";
+  
+      const color = isDad ? "#ffd54a" : "#ff55cc";
+      const progress = 1 - cinematicFrame / 42;
+  
+      ctx.save();
+      ctx.translate(p.x, p.y - 95);
+  
+      for (let i = 0; i < 3; i++) {
+          const radius = 35 + progress * 95 + i * 22;
+  
+          ctx.globalAlpha =
+              (1 - progress) * (0.5 - i * 0.1);
+  
+          ctx.strokeStyle = color;
+          ctx.lineWidth = isDad ? 8 : 5;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 25;
+  
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.stroke();
+      }
+  
+      ctx.restore();
+  
+      if (
+          !isDad &&
+          p.attack &&
+          p.attack.type === "special"
+      ) {
+          ctx.save();
+          ctx.globalAlpha = 0.25;
+          ctx.fillStyle = "#ff55cc";
+  
+          for (let i = 0; i < 4; i++) {
+              const offset =
+                  Math.sin(visualFrame * 0.5 + i) * 18;
+  
+              ctx.beginPath();
+              ctx.ellipse(
+                  p.x - p.face * (15 + i * 13),
+                  p.y - 100 + offset,
+                  25, 65, 0,
+                  0, Math.PI * 2
+              );
+              ctx.fill();
+          }
+  
+          ctx.restore();
+      }
+  
+      if (
+          isDad &&
+          p.attack &&
+          p.attack.type === "special"
+      ) {
+          ctx.save();
+  
+          ctx.globalAlpha = 0.35 * (1 - progress);
+          ctx.fillStyle = "#ffd54a";
+          ctx.shadowColor = "#ff9900";
+          ctx.shadowBlur = 40;
+  
+          ctx.beginPath();
+          ctx.ellipse(
+              p.x, p.y - 110,
+              35 + progress * 25,
+              100 + progress * 70,
+              0, 0, Math.PI * 2
+          );
+          ctx.fill();
+  
+          ctx.restore();
+      }
+  }
+  
+  // ========================================
+  // LIVING ROOM ARENA
+  // ========================================
+  
+ // ========================================
+// MULTIPLE FIGHTING ARENAS
 // ========================================
-// STAGE 1 - IMPROVED FIGHTER ANIMATIONS
-// ========================================
-// ========================================
-// ATTACK TRAILS AND IMPACT EFFECTS
-// ========================================
 
-function drawAttackTrail(p){
-
-if(!p.attack)return;
-
-const a=p.attack;
-const progress=1-a.timer/p.attackUntil;
-
-// Only show trails during the striking motion.
-if(progress<0.15||progress>0.85)return;
-
-const power=Math.sin(progress*Math.PI);
-const isDad=p.name==="DAD";
+function drawArena() {
 
 ctx.save();
 
-ctx.translate(p.x,p.y);
+// ========================================
+// LIVING ROOM
+// ========================================
 
-if(p.face<0)ctx.scale(-1,1);
+if (currentArena === "living") {
 
-ctx.globalAlpha=0.65*power;
-ctx.strokeStyle=isDad?"#ffd54a":"#ff55cc";
-ctx.shadowColor=isDad?"#ff9900":"#ff00dd";
-ctx.shadowBlur=25;
-ctx.lineWidth=isDad?12:8;
-ctx.lineCap="round";
+    const bg = ctx.createLinearGradient(0, 0, 0, 540);
+    bg.addColorStop(0, "#574184");
+    bg.addColorStop(1, "#d7a5a9");
 
-const bodyHeight=p.crouch?85:135;
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 960, 540);
 
-if(a.type==="kick"){
+    // Window
+    ctx.fillStyle = "#ffe7c6";
+    ctx.fillRect(75, 140, 175, 170);
 
- // Curved energy trail behind a kick.
- ctx.beginPath();
- ctx.arc(
-  15,
-  -bodyHeight*.45,
-  80,
-  -1.1,
-  0.6
- );
- ctx.stroke();
+    ctx.fillStyle = "#bce8ff";
+    ctx.fillRect(88, 153, 149, 143);
 
-}else if(a.type==="special"&&isDad){
+    ctx.fillStyle = "#ffe8a1";
+    ctx.beginPath();
+    ctx.arc(185, 198, 32, 0, Math.PI * 2);
+    ctx.fill();
 
- // DAD's rising uppercut trail.
- ctx.beginPath();
- ctx.moveTo(25,-bodyHeight+50);
- ctx.quadraticCurveTo(
-  70,-bodyHeight,
-  40,-bodyHeight-100
- );
- ctx.stroke();
+    // Couch
+    ctx.fillStyle = "#775a92";
+    ctx.fillRect(360, 330, 240, 90);
 
-}else{
+    ctx.fillStyle = "#9778b2";
+    ctx.fillRect(375, 305, 210, 65);
 
- // Punching energy streak.
- ctx.beginPath();
- ctx.moveTo(35,-bodyHeight+25);
- ctx.lineTo(110,-bodyHeight+25);
- ctx.stroke();
+    ctx.fillStyle = "#f5c3db";
+    ctx.fillRect(390, 325, 65, 40);
+
+    // Floor
+    ctx.fillStyle = "#d9aa77";
+    ctx.fillRect(0, ground, 960, 95);
+
+    ctx.fillStyle = "#a77956";
+    ctx.fillRect(0, ground, 960, 9);
+
+    ctx.font = "32px Arial";
+    ctx.fillText("🧸", 115, 424);
+    ctx.fillText("🍼", 810, 425);
+    ctx.fillText("⭐", 745, 365);
 }
+
+// ========================================
+// NURSERY
+// ========================================
+
+else if (currentArena === "nursery") {
+
+    ctx.fillStyle = "#f4d8e8";
+    ctx.fillRect(0, 0, 960, 540);
+
+    // Wall stripes
+    ctx.fillStyle = "#e9c6dc";
+
+    for (let x = 0; x < 960; x += 100) {
+        ctx.fillRect(x, 0, 40, ground);
+    }
+
+    // Crib
+    ctx.fillStyle = "#fff5dc";
+    ctx.fillRect(620, 280, 240, 130);
+
+    ctx.fillStyle = "#cba77b";
+
+    for (let x = 640; x < 850; x += 30) {
+        ctx.fillRect(x, 295, 10, 105);
+    }
+
+    // Rocking chair
+    ctx.fillStyle = "#a97d65";
+    ctx.fillRect(130, 280, 90, 130);
+
+    ctx.strokeStyle = "#76533f";
+    ctx.lineWidth = 9;
+
+    ctx.beginPath();
+    ctx.arc(175, 410, 80, 0, Math.PI);
+    ctx.stroke();
+
+    // Baby mobile
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 4;
+
+    ctx.beginPath();
+    ctx.moveTo(740, 150);
+    ctx.lineTo(740, 220);
+    ctx.stroke();
+
+    ctx.font = "35px Arial";
+    ctx.fillText("⭐", 690, 230);
+    ctx.fillText("🌙", 765, 230);
+
+    // Floor
+    ctx.fillStyle = "#cfae91";
+    ctx.fillRect(0, ground, 960, 95);
+}
+
+// ========================================
+// KITCHEN
+// ========================================
+
+else if (currentArena === "kitchen") {
+
+    ctx.fillStyle = "#cde8e5";
+    ctx.fillRect(0, 0, 960, 540);
+
+    // Cabinets
+    ctx.fillStyle = "#b88b65";
+
+    for (let x = 0; x < 960; x += 180) {
+        ctx.fillRect(x + 15, 145, 150, 100);
+    }
+
+    // Counter
+    ctx.fillStyle = "#eee6dc";
+    ctx.fillRect(0, 310, 960, 35);
+
+    // Lower cabinets
+    ctx.fillStyle = "#9d7356";
+    ctx.fillRect(0, 345, 960, 100);
+
+    // Refrigerator
+    ctx.fillStyle = "#f5f5f5";
+    ctx.fillRect(740, 120, 170, 325);
+
+    ctx.fillStyle = "#aaaaaa";
+    ctx.fillRect(765, 230, 8, 75);
+
+    // Floor tiles
+    ctx.fillStyle = "#ddd3c8";
+    ctx.fillRect(0, ground, 960, 95);
+
+    ctx.strokeStyle = "#b8aaa0";
+    ctx.lineWidth = 2;
+
+    for (let x = 0; x < 960; x += 80) {
+        ctx.beginPath();
+        ctx.moveTo(x, ground);
+        ctx.lineTo(x, 540);
+        ctx.stroke();
+    }
+}
+
+// ========================================
+// BACKYARD
+// ========================================
+
+else if (currentArena === "backyard") {
+
+    const sky = ctx.createLinearGradient(0, 0, 0, 540);
+    sky.addColorStop(0, "#6fc9ff");
+    sky.addColorStop(1, "#d5f5ff");
+
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 960, 540);
+
+    // Clouds
+    ctx.fillStyle = "#ffffff";
+
+    for (let i = 0; i < 5; i++) {
+        const x = i * 220 + 50;
+
+        ctx.beginPath();
+        ctx.ellipse(
+            x, 160,
+            75, 28,
+            0, 0, Math.PI * 2
+        );
+        ctx.fill();
+    }
+
+    // Fence
+    ctx.fillStyle = "#d6a76f";
+
+    for (let x = 0; x < 960; x += 55) {
+        ctx.fillRect(x, 290, 45, 155);
+    }
+
+    // Swing set
+    ctx.strokeStyle = "#73513d";
+    ctx.lineWidth = 10;
+
+    ctx.beginPath();
+    ctx.moveTo(650, 430);
+    ctx.lineTo(720, 210);
+    ctx.lineTo(790, 430);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#555555";
+    ctx.lineWidth = 4;
+
+    ctx.beginPath();
+    ctx.moveTo(700, 260);
+    ctx.lineTo(700, 375);
+    ctx.moveTo(740, 260);
+    ctx.lineTo(740, 375);
+    ctx.stroke();
+
+    ctx.fillStyle = "#e96b82";
+    ctx.fillRect(690, 375, 60, 12);
+
+    // Grass
+    ctx.fillStyle = "#70b85d";
+    ctx.fillRect(0, ground, 960, 95);
+}
+
+// ========================================
+// MIDNIGHT MAYHEM
+// ========================================
+
+else if (currentArena === "midnight") {
+
+    const bg = ctx.createLinearGradient(0, 0, 0, 540);
+    bg.addColorStop(0, "#11112d");
+    bg.addColorStop(1, "#44305c");
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 960, 540);
+
+    // Moon
+    ctx.fillStyle = "#fff0b3";
+    ctx.beginPath();
+    ctx.arc(780, 170, 60, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stars
+    ctx.fillStyle = "#ffffff";
+
+    for (let i = 0; i < 40; i++) {
+        const x = (i * 97) % 960;
+        const y = (i * 53) % 300;
+
+        ctx.fillRect(x, y, 3, 3);
+    }
+
+    // Bed
+    ctx.fillStyle = "#654c80";
+    ctx.fillRect(270, 330, 420, 110);
+
+    ctx.fillStyle = "#aa8cc4";
+    ctx.fillRect(290, 310, 380, 90);
+
+    ctx.fillStyle = "#f6d8e9";
+    ctx.fillRect(310, 325, 110, 45);
+
+    // Floor
+    ctx.fillStyle = "#30243f";
+    ctx.fillRect(0, ground, 960, 95);
+}
+
+// ========================================
+// ARENA NAME
+// ========================================
+
+ctx.fillStyle = "rgba(20,10,35,0.65)";
+ctx.fillRect(300, 145, 360, 45);
+
+ctx.fillStyle = "#ffdf74";
+ctx.font = "bold 23px Arial";
+ctx.textAlign = "center";
+
+ctx.fillText(
+    arenaNames[currentArena],
+    480,
+    175
+);
 
 ctx.restore();
 }
-
-function createImpact(x,y,isDad,blocked=false){
-
-const color=blocked
- ? "#75ddff"
- : isDad?"#ffd54a":"#ff55cc";
-
-// Bright central flash.
-particles.push({
- x,y,vx:0,vy:0,
- life:12,
- maxLife:12,
- size:25,
- color,
- impact:true
-});
-
-// Sparks flying outward.
-for(let i=0;i<18;i++){
-
- const angle=Math.random()*Math.PI*2;
- const speed=3+Math.random()*8;
-
- particles.push({
-  x,y,
-  vx:Math.cos(angle)*speed,
-  vy:Math.sin(angle)*speed,
-  life:25,
-  maxLife:25,
-  size:3+Math.random()*4,
-  color,
-  impact:false
- });
-}
-}
-function drawFighter(p){
-
-ctx.save();
-
-const moving =
- (keys[p.controls.left] || keys[p.controls.right]) &&
- !p.crouch && !p.block && !p.attack && p.stun===0;
-
-const airborne = p.y < ground-3;
-const attacking = !!p.attack;
-const attackType = attacking ? p.attack.type : "";
-
-// Animation timing
-const walkCycle = moving ? Math.sin(clock*0.25) : 0;
-const breathe = Math.sin(clock*0.07)*2;
-
-const attackProgress = attacking
- ? 1-p.attack.timer/p.attackUntil
- : 0;
-
-// Attack extension: wind-up, strike, recovery
-const strike = attacking
- ? Math.sin(Math.PI*attackProgress)
- : 0;
-
-const hurt = p.stun>0 ? Math.sin(clock*0.8)*6 : 0;
-
-ctx.translate(p.x+hurt,p.y);
-
-// Face opponent
-if(p.face<0)ctx.scale(-1,1);
-
-// ========================================
-// SHADOW
-// ========================================
-
-ctx.fillStyle="#0005";
-ctx.beginPath();
-ctx.ellipse(
- 0,
- 5,
- airborne?25:38,
- airborne?6:10,
- 0,0,Math.PI*2
-);
-ctx.fill();
-
-// ========================================
-// BODY POSITION
-// ========================================
-
-const crouch=p.crouch;
-const bodyHeight=crouch?85:135;
-
-const jumpOffset=airborne?8:0;
-
-ctx.translate(0,breathe+jumpOffset);
-
-// ========================================
-// LEGS
-// ========================================
-
-ctx.strokeStyle="#25283d";
-ctx.lineWidth=18;
-ctx.lineCap="round";
-
-const legSwing=walkCycle*18;
-
-let frontLegX=18;
-let backLegX=-18;
-
-if(moving){
- frontLegX+=legSwing;
- backLegX-=legSwing;
-}
-
-if(airborne){
- frontLegX=30;
- backLegX=-30;
-}
-
-const kicking=
- attacking&&attackType==="kick";
-
-if(kicking){
- frontLegX=25+strike*75;
-}
-
-ctx.beginPath();
-
-// Back leg
-ctx.moveTo(-12,-bodyHeight*.45);
-ctx.lineTo(backLegX,airborne?-18:0);
-
-// Front leg
-ctx.moveTo(12,-bodyHeight*.45);
-ctx.lineTo(
- frontLegX,
- kicking?-50*strike:airborne?-25:0
-);
-
-ctx.stroke();
-
-// ========================================
-// TORSO
-// ========================================
-
-ctx.fillStyle=p.color;
-
-ctx.beginPath();
-ctx.roundRect(
- -27,
- -bodyHeight,
- 54,
- bodyHeight*.60,
- 13
-);
-ctx.fill();
-
-// Belt
-ctx.fillStyle="#282536";
-ctx.fillRect(
- -25,
- -bodyHeight*.48,
- 50,
- 10
-);
-
-// ========================================
-// ARMS
-// ========================================
-
-ctx.strokeStyle="#edba91";
-ctx.lineWidth=14;
-
-let frontArmX=40;
-let frontArmY=-bodyHeight+55;
-
-let backArmX=-40;
-let backArmY=-bodyHeight+55;
-
-if(moving){
- frontArmX+=walkCycle*15;
- backArmX-=walkCycle*15;
-}
-
-if(airborne){
- frontArmX=45;
- frontArmY=-bodyHeight+5;
-}
-
-if(attacking){
-
- if(attackType==="punch"){
-  frontArmX=40+strike*55;
-  frontArmY=-bodyHeight+20;
- }
-
- if(attackType==="kick"){
-  frontArmX=30;
-  frontArmY=-bodyHeight+35;
- }
-
- if(attackType==="special"){
-
-  if(p.name==="DAD"){
-   // Rising uppercut
-   frontArmX=35+strike*20;
-   frontArmY=-bodyHeight-65*strike;
-  }else{
-   // Rapid punches
-   frontArmX=50+strike*55;
-   frontArmY=-bodyHeight+20;
+  // ========================================
+  // HEALTH AND ENERGY BARS
+  // ========================================
+  
+  function bar(x, y, value, color, label) {
+      ctx.fillStyle = "#170f29";
+      ctx.fillRect(x, y, 385, 30);
+  
+      ctx.fillStyle = color;
+      ctx.fillRect(
+          x + 3,
+          y + 3,
+          379 * clamp(value, 0, 1000) / 1000,
+          24
+      );
+  
+      ctx.strokeStyle = "#fff3c4";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, 385, 30);
+  
+      ctx.fillStyle = "white";
+      ctx.font = "bold 20px Arial";
+      ctx.textAlign = "left";
+      ctx.fillText(label, x, y - 9);
   }
- }
-}
-
-if(p.block){
- frontArmX=28;
- frontArmY=-bodyHeight+10;
-}
-
-ctx.beginPath();
-
-ctx.moveTo(-22,-bodyHeight+25);
-ctx.lineTo(backArmX,backArmY);
-
-ctx.moveTo(22,-bodyHeight+25);
-ctx.lineTo(frontArmX,frontArmY);
-
-ctx.stroke();
-
-// ========================================
-// NECK AND HEAD
-// ========================================
-
-ctx.fillStyle="#f2c49b";
-
-ctx.fillRect(
- -9,
- -bodyHeight-12,
- 18,
- 18
-);
-
-ctx.beginPath();
-ctx.arc(
- 0,
- -bodyHeight-30,
- 27,
- 0,
- Math.PI*2
-);
-ctx.fill();
-
-// ========================================
-// HAIR
-// ========================================
-
-ctx.fillStyle=p.hair;
-
-ctx.beginPath();
-ctx.ellipse(
- -2,
- -bodyHeight-48,
- 28,
- 13,
- -.15,
- Math.PI,
- Math.PI*2
-);
-ctx.fill();
-
-if(p.name==="MAMA"){
-
- // Flowing long brown hair
- const hairFlow=
-  Math.sin(clock*.15)*7+
-  (moving?walkCycle*8:0);
-
- ctx.strokeStyle=p.hair;
- ctx.lineWidth=16;
-
- ctx.beginPath();
- ctx.moveTo(-17,-bodyHeight-48);
-
- ctx.quadraticCurveTo(
-  -45-hairFlow,
-  -bodyHeight-10,
-  -32-hairFlow,
-  -bodyHeight+35
- );
-
- ctx.stroke();
-
-}else{
-
- // DAD's blond beard
- ctx.fillStyle=p.hair;
-
- ctx.beginPath();
- ctx.ellipse(
-  3,
-  -bodyHeight-13,
-  18,
-  12,
-  0,
-  0,
-  Math.PI
- );
- ctx.fill();
-}
-
-// Eye
-ctx.fillStyle="#242033";
-ctx.beginPath();
-ctx.arc(
- 14,
- -bodyHeight-32,
- 3,
- 0,
- Math.PI*2
-);
-ctx.fill();
-
-// ========================================
-// SPECIAL ATTACK EFFECTS
-// ========================================
-
-if(attacking&&attackType==="special"){
-
- ctx.save();
-
- const isDad=p.name==="DAD";
-
- ctx.fillStyle=isDad
-  ? "#ffcc00"
-  : "#ff44cc";
-
- ctx.shadowColor=isDad
-  ? "#ff9900"
-  : "#ff00aa";
-
- ctx.shadowBlur=30;
-
- ctx.beginPath();
-
- ctx.arc(
-  frontArmX,
-  frontArmY,
-  12+strike*16,
-  0,
-  Math.PI*2
- );
-
- ctx.fill();
-
- ctx.restore();
-}
-
-// ========================================
-// BLOCK EFFECT
-// ========================================
-
-if(p.block){
-
- ctx.strokeStyle="#9de7ff";
- ctx.lineWidth=5;
-
- ctx.beginPath();
- ctx.arc(
-  15,
-  -bodyHeight+35,
-  40,
-  -1.2,
-  1.2
- );
- ctx.stroke();
-}
-
-// ========================================
-// HIT FLASH
-// ========================================
-
-if(p.flash>0){
-
- ctx.globalAlpha=.25;
- ctx.fillStyle="#ffffff";
-
- ctx.beginPath();
- ctx.arc(
-  0,
-  -bodyHeight+20,
-  55,
-  0,
-  Math.PI*2
- );
-
- ctx.fill();
-}
-
-ctx.restore();
-}
-function draw(){
-
-const shake = getShakeOffset();
-
-ctx.save();
-
-ctx.translate(shake.x, shake.y);
- const bg=ctx.createLinearGradient(0,0,0,540);
- bg.addColorStop(0,"#574184");
- bg.addColorStop(1,"#d7a5a9");
- ctx.fillStyle=bg;ctx.fillRect(0,0,960,540);
-
- // Living room
- ctx.fillStyle="#ffe7c6";
- ctx.fillRect(75,140,175,170);
- ctx.fillStyle="#bce8ff";
- ctx.fillRect(88,153,149,143);
- ctx.fillStyle="#ffe8a1";
- ctx.beginPath();ctx.arc(185,198,32,0,Math.PI*2);ctx.fill();
-
- ctx.fillStyle="#775a92";
- ctx.fillRect(360,330,240,90);
- ctx.fillStyle="#9778b2";
- ctx.fillRect(375,305,210,65);
- ctx.fillStyle="#f5c3db";
- ctx.fillRect(390,325,65,40);
-
- ctx.fillStyle="#d9aa77";
- ctx.fillRect(0,ground,960,95);
- ctx.fillStyle="#a77956";
- ctx.fillRect(0,ground,960,9);
-
- // Toy blocks
- ctx.font="32px Arial";
- ctx.fillText("🧸",115,424);
- ctx.fillText("🍼",810,425);
- ctx.fillText("⭐",745,365);
-
-// Draw attack energy behind the fighters.
-drawAttackTrail(dad);
-drawAttackTrail(mama);
-
-// Draw the fighters.
-drawFighter(dad);
-drawFighter(mama);
-
-particles.forEach(p=>{
-
-ctx.save();
-
-ctx.globalAlpha=Math.max(
- 0,
- p.life/(p.maxLife||25)
-);
-
-ctx.fillStyle=p.color;
-ctx.shadowColor=p.color;
-ctx.shadowBlur=p.impact?30:12;
-
-if(p.impact){
-
- // Expanding circular impact flash.
- const progress=1-p.life/p.maxLife;
-
- ctx.globalAlpha=(1-progress)*0.8;
- ctx.strokeStyle=p.color;
- ctx.lineWidth=6*(1-progress)+1;
-
- ctx.beginPath();
- ctx.arc(
-  p.x,
-  p.y,
-  10+progress*45,
-  0,
-  Math.PI*2
- );
- ctx.stroke();
-
-}else{
-
- // Flying sparks.
- ctx.beginPath();
- ctx.arc(
-  p.x,
-  p.y,
-  p.size||5,
-  0,
-  Math.PI*2
- );
- ctx.fill();
-}
-
-ctx.restore();
-});
- ctx.globalAlpha=1;
-// Stop shaking before drawing the HUD.
-ctx.restore();
- // HUD
- ctx.fillStyle="#201630dd";
- ctx.fillRect(0,0,960,110);
- bar(25,43,dad.hp,"#26b9d8","DAD");
- bar(550,43,mama.hp,"#ef65aa","MAMA");
-
- ctx.fillStyle="#ffdf74";
- ctx.font="bold 35px Arial";
- ctx.textAlign="center";
- ctx.fillText(Math.max(0,time),480,69);
-
- if(announceUntil>0){
-  ctx.fillStyle="#ffe278";
-  ctx.strokeStyle="#38204c";
-  ctx.lineWidth=6;
-  ctx.font="bold 36px Arial";
-  ctx.strokeText(announcement,480,215);
-  ctx.fillText(announcement,480,215);
- }
-
- if(!running&&!finished){
-  ctx.fillStyle="#120d25bb";
-  ctx.fillRect(0,220,960,100);
-  ctx.fillStyle="#fff";
-  ctx.font="bold 29px Arial";
-  ctx.fillText("PRESS START TO FIGHT!",480,280);
-  ctx.restore();
- }
-}
-
-function loop(timestamp){
- if(!lastFrame)lastFrame=timestamp;
- // Fixed 60 Hz simulation with capped catch-up.
- let elapsed=Math.min(timestamp-lastFrame,100);
- lastFrame=timestamp;
- accumulator+=elapsed;
- let steps=0;
- while(accumulator>=1000/60&&steps<6){
-  update();
-  updateShake();
-
-  accumulator-=1000/60;
-  steps++;
-}
- draw();
- requestAnimationFrame(loop);
-}
-let accumulator=0;
-
-document.addEventListener("keydown",e=>{
- const k=e.key.length===1?e.key.toLowerCase():e.key;
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k))
-  e.preventDefault();
- keys[k]=true;
-});
-document.addEventListener("keyup",e=>{
- const k=e.key.length===1?e.key.toLowerCase():e.key;
- keys[k]=false;
-});
-window.addEventListener("blur",()=>{
- Object.keys(keys).forEach(k=>keys[k]=false);
-});
-
-document.getElementById("start").addEventListener("click",()=>{
- updateModeSettings();
- reset();
-
- aiDecisionTimer=0;
- aiControls={};
-});
-
-document.getElementById("gameMode")
- .addEventListener("change",updateModeSettings);
-
-updateModeSettings();
-
-dad=fighter("DAD",260,"#167f9b","#f2c45a",true,
- {speed:3.6,punch:75,kick:100,rate:1},{});
-mama=fighter("MAMA",700,"#ad397f","#704027",false,
- {speed:4.6,punch:35,kick:50,rate:.62},{});
-requestAnimationFrame(loop);
-</script>
+  
+  function drawEnergyBar(p, x, y, color) {
+      const width = 385;
+      const height = 13;
+  
+      ctx.save();
+  
+      ctx.fillStyle = "#100a22";
+      ctx.fillRect(x, y, width, height);
+  
+      ctx.fillStyle = color;
+      ctx.fillRect(
+          x,
+          y,
+          width * p.energy / 100,
+          height
+      );
+  
+      ctx.strokeStyle = "#fff3c4";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, width, height);
+  
+      if (p.energy >= 100) {
+          const pulse = Math.sin(visualFrame * 0.15);
+  
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 12 + pulse * 8;
+  
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, width, height);
+  
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#ffdf74";
+          ctx.font = "bold 15px Arial";
+          ctx.textAlign = "center";
+  
+          ctx.fillText(
+              "SPECIAL READY!",
+              x + width / 2,
+              y + 30
+          );
+      }
+  
+      ctx.restore();
+  }
+  
+  function drawHUD() {
+      ctx.fillStyle = "#201630ee";
+      ctx.fillRect(0, 0, 960, 132);
+  
+      bar(25, 43, dad.hp, "#26b9d8", "DAD");
+      bar(550, 43, mama.hp, "#ef65aa", "MAMA");
+  
+      drawEnergyBar(dad, 25, 81, "#26b9d8");
+      drawEnergyBar(mama, 550, 81, "#ef65aa");
+  
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffdf74";
+  
+      ctx.font = "bold 35px Arial";
+      ctx.fillText(Math.max(0, time), 480, 69);
+  
+      ctx.font = "bold 15px Arial";
+      ctx.fillText("DAD WINS: " + dadWins, 215, 125);
+      ctx.fillText("MAMA WINS: " + mamaWins, 745, 125);
+  }
+  
+  // ========================================
+  // VICTORY CELEBRATION
+  // ========================================
+  
+  function initializeVictory() {
+      victoryConfetti = [];
+      victoryFrame = 0;
+  
+      const colors = [
+          "#26b9d8",
+          "#ef65aa",
+          "#ffdf74",
+          "#ffffff",
+          "#a855f7"
+      ];
+  
+      for (let i = 0; i < 130; i++) {
+          victoryConfetti.push({
+              x: Math.random() * 960,
+              y: Math.random() * 540 - 540,
+              speed: 1.2 + Math.random() * 2.5,
+              drift: Math.random() * 2 - 1,
+              size: 4 + Math.random() * 6,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              rotation: Math.random() * Math.PI * 2
+          });
+      }
+  }
+  
+  function drawVictoryPose(isDad) {
+      const color = isDad ? "#167f9b" : "#ad397f";
+      const hair = isDad ? "#f2c45a" : "#704027";
+  
+      ctx.save();
+  
+      const bounce = Math.sin(victoryFrame * 0.09) * 8;
+      ctx.translate(480, 345 + bounce);
+  
+      ctx.fillStyle = isDad
+          ? "rgba(38,185,216,0.18)"
+          : "rgba(239,101,170,0.18)";
+  
+      ctx.beginPath();
+      ctx.arc(0, -80, 115, 0, Math.PI * 2);
+      ctx.fill();
+  
+      // Legs
+      ctx.strokeStyle = "#25283d";
+      ctx.lineWidth = 18;
+      ctx.lineCap = "round";
+  
+      ctx.beginPath();
+      ctx.moveTo(-15, -40);
+      ctx.lineTo(-20, 0);
+      ctx.moveTo(15, -40);
+      ctx.lineTo(20, 0);
+      ctx.stroke();
+  
+      // Body
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(-28, -115, 56, 75, 10);
+      ctx.fill();
+  
+      // Raised arms
+      ctx.strokeStyle = "#edba91";
+      ctx.lineWidth = 14;
+  
+      ctx.beginPath();
+      ctx.moveTo(-25, -100);
+      ctx.lineTo(-65, -170);
+      ctx.moveTo(25, -100);
+      ctx.lineTo(65, -170);
+      ctx.stroke();
+  
+      // Head
+      ctx.fillStyle = "#f2c49b";
+      ctx.beginPath();
+      ctx.arc(0, -145, 28, 0, Math.PI * 2);
+      ctx.fill();
+  
+      // Hair
+      ctx.fillStyle = hair;
+      ctx.beginPath();
+      ctx.ellipse(
+          0, -165, 29, 12,
+          0, Math.PI, Math.PI * 2
+      );
+      ctx.fill();
+  
+      if (isDad) {
+          ctx.beginPath();
+          ctx.ellipse(
+              0, -126, 18, 12,
+              0, 0, Math.PI
+          );
+          ctx.fill();
+      } else {
+          ctx.strokeStyle = hair;
+          ctx.lineWidth = 15;
+  
+          ctx.beginPath();
+          ctx.moveTo(-20, -165);
+          ctx.quadraticCurveTo(-43, -120, -30, -90);
+          ctx.stroke();
+      }
+  
+      ctx.strokeStyle = "#242033";
+      ctx.lineWidth = 3;
+  
+      ctx.beginPath();
+      ctx.arc(-10, -146, 5, Math.PI, 0);
+      ctx.arc(10, -146, 5, Math.PI, 0);
+      ctx.stroke();
+  
+      ctx.restore();
+  }
+  
+  function drawVictoryScreen() {
+      if (!finished || !matchWinner) return;
+  
+      victoryFrame++;
+  
+      const isDad = matchWinner === "DAD";
+      const color = isDad ? "#26b9d8" : "#ef65aa";
+      const pulse = Math.sin(victoryFrame * 0.08);
+  
+      ctx.fillStyle = "rgba(10,5,30,0.92)";
+      ctx.fillRect(0, 0, 960, 540);
+  
+      ctx.save();
+  
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 7;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 15 + pulse * 12;
+  
+      ctx.strokeRect(12, 12, 936, 516);
+  
+      const lightColors = [
+          "#ffdf74",
+          "#26b9d8",
+          "#ef65aa"
+      ];
+  
+      for (let i = 0; i < 18; i++) {
+          const x = 35 + i * 52;
+  
+          ctx.fillStyle =
+              lightColors[
+                  (Math.floor(victoryFrame / 12) + i) % 3
+              ];
+  
+          ctx.beginPath();
+          ctx.arc(x, 24, 5, 0, Math.PI * 2);
+          ctx.fill();
+  
+          ctx.beginPath();
+          ctx.arc(x, 516, 5, 0, Math.PI * 2);
+          ctx.fill();
+      }
+  
+      ctx.restore();
+  
+      drawVictoryPose(isDad);
+  
+      victoryConfetti.forEach(p => {
+          p.y += p.speed;
+          p.x += p.drift;
+          p.rotation += 0.03;
+  
+          if (p.y > 540) {
+              p.y = -15;
+              p.x = Math.random() * 960;
+          }
+  
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+  
+          ctx.fillStyle = p.color;
+          ctx.fillRect(
+              -p.size / 2,
+              -p.size / 2,
+              p.size,
+              p.size * 0.6
+          );
+  
+          ctx.restore();
+      });
+  
+      ctx.save();
+      ctx.textAlign = "center";
+  
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18 + pulse * 12;
+  
+      ctx.fillStyle = "#ffdf74";
+      ctx.font = "bold 43px Arial";
+      ctx.fillText("🏆 NAPTIME CHAMPION 🏆", 480, 110);
+  
+      ctx.fillStyle = color;
+      ctx.font = "bold 78px Arial";
+      ctx.fillText(matchWinner + " WINS!", 480, 190);
+  
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px Arial";
+  
+      ctx.fillText(
+          isDad
+              ? "MAMA IS ON NAP DUTY!"
+              : "DAD IS ON NAP DUTY!",
+          480, 410
+      );
+  
+      ctx.fillStyle = "#ffdf74";
+      ctx.font = "bold 24px Arial";
+  
+      ctx.fillText(
+          "FINAL SCORE: DAD " +
+          dadWins + " - " +
+          mamaWins + " MAMA",
+          480, 455
+      );
+  
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "20px Arial";
+  
+      ctx.fillText(
+          "PRESS START / RESTART TO PLAY AGAIN",
+          480, 495
+      );
+  
+      ctx.restore();
+  }
+  
+  // ========================================
+  // MAIN DRAW
+  // ========================================
+  
+  function draw() {
+      visualFrame++;
+  
+      const shake = getShakeOffset();
+  
+      ctx.save();
+      ctx.translate(shake.x, shake.y);
+  
+      drawArena();
+      drawCinematicEffects();
+  
+      drawAttackTrail(dad);
+      drawAttackTrail(mama);
+  
+      drawFighter(dad);
+      drawFighter(mama);
+  
+      drawParticles();
+  
+      ctx.restore();
+  
+      drawHUD();
+  
+      if (cinematicFlash > 0 && running) {
+          ctx.save();
+  
+          ctx.globalAlpha =
+              cinematicFlash / 18 * 0.35;
+  
+          ctx.fillStyle = cinematicOwner === "DAD"
+              ? "#ffd54a"
+              : "#ff55cc";
+  
+          ctx.fillRect(0, 132, 960, 408);
+          ctx.restore();
+      }
+  
+      if (announceUntil > 0 && !finished) {
+          ctx.save();
+  
+          ctx.fillStyle = "#ffe278";
+          ctx.strokeStyle = "#38204c";
+          ctx.lineWidth = 6;
+          ctx.font = "bold 36px Arial";
+          ctx.textAlign = "center";
+  
+          ctx.strokeText(announcement, 480, 215);
+          ctx.fillText(announcement, 480, 215);
+  
+          ctx.restore();
+      }
+  
+      if (!running && !finished && roundTransition === 0) {
+          ctx.fillStyle = "#120d25bb";
+          ctx.fillRect(0, 220, 960, 100);
+  
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 29px Arial";
+          ctx.textAlign = "center";
+  
+          ctx.fillText("PRESS START TO FIGHT!", 480, 280);
+      }
+  
+      drawVictoryScreen();
+  }
+  
+  // ========================================
+  // GAME LOOP
+  // ========================================
+  
+  function loop(timestamp) {
+      if (!lastFrame) lastFrame = timestamp;
+  
+      const elapsed = Math.min(timestamp - lastFrame, 100);
+      lastFrame = timestamp;
+  
+      accumulator += elapsed;
+  
+      let steps = 0;
+  
+      while (accumulator >= 1000 / 60 && steps < 6) {
+          update();
+          updateShake();
+  
+          accumulator -= 1000 / 60;
+          steps++;
+      }
+  
+      draw();
+      requestAnimationFrame(loop);
+  }
+  
+  // ========================================
+  // KEYBOARD CONTROLS
+  // ========================================
+  
+  document.addEventListener("keydown", e => {
+      const k = e.key.length === 1
+          ? e.key.toLowerCase()
+          : e.key;
+  
+      if (
+          ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "]
+              .includes(k)
+      ) {
+          e.preventDefault();
+      }
+  
+      if (e.repeat) return;
+  
+      // Record a fresh key press.
+      keys[k] = true;
+  
+      // Queue combos only on individual presses.
+      if (["f", "g", "j", "k"].includes(k)) {
+          queueComboInput(k);
+      }
+  });
+  
+  document.addEventListener("keyup", e => {
+      const k = e.key.length === 1
+          ? e.key.toLowerCase()
+          : e.key;
+  
+      keys[k] = false;
+  });
+  
+  window.addEventListener("blur", clearInputs);
+  
+  // ========================================
+  // BUTTONS
+  // ========================================
+  
+  document.getElementById("start")
+      .addEventListener("click", () => {
+          initializeAudio();
+          updateModeSettings();
+          reset();
+      });
+  
+  document.getElementById("gameMode")
+      .addEventListener("change", updateModeSettings);
+  
+  // ========================================
+  // INITIALIZATION
+  // ========================================
+  
+  updateModeSettings();
+  createFighters();
+  requestAnimationFrame(loop);
+  
+  </script>
 </body>
 </html>
